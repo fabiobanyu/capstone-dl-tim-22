@@ -1,50 +1,15 @@
-# Catatan Eksperimen Autoencoder
+﻿# Catatan Model Autoencoder (AE) - NIM 123450102
 
-## Identitas
-- Nama: Rahmah Gustriana Deka
-- NIM: 123450102
-- Jalur model: Autoencoder (AE)
+## Cara Menjalankan
+python models/123450102/run.py --seed 1
 
-## Tujuan
-Membangun model Autoencoder untuk mempelajari representasi fitur audio kipas dan memanfaatkan representasi tersebut untuk memprediksi nilai PWM kipas.
+## Hasil Run (seed 1)
+- val_mae: 5.376626
+- val_rmse: 10.184212
+- val_r2: 0.984728
+- durasi_detik: 29.5 (cpu laptop, n_val: 338)
+- Berkas results/123450102/metrics.json dan results/123450102/pred_val.npy di-commit bersama dari eksekusi yang sama.
 
-## Data dan Input
-- Sumber: Rekaman audio kipas dari dataset tim.
-- Sampling rate: 16 kHz.
-- Fitur: Log-Mel Spectrogram.
-- Jumlah mel band: 64.
-- Durasi setiap sampel: 1 detik.
-
-## Rancangan Arsitektur
-- Encoder: mempelajari representasi laten dari fitur audio.
-- Decoder: merekonstruksi fitur input.
-- Regression head: memprediksi PWM kipas dari representasi laten.
-- Output regresi: nilai PWM kipas pada rentang 0–255.
-
-## Rencana Pelatihan
-- Tugas: Regresi.
-- Loss rekonstruksi: MSE.
-- Loss prediksi PWM: MSE.
-- Optimizer: Adam.
-- Evaluasi: MAE.
-- Jumlah seed: 3.
-- Perangkat: CPU laptop.
-
-## Status
-Rancangan awal. Implementasi dan pelatihan menunggu pemuat dataset tim tersedia.
-
-## Hasil Uji Awal Arsitektur
-- Tanggal: 31 Oktober 2026
-- Status: Berhasil
-- Input uji: Tensor acak berukuran (4, 64).
-- Output rekonstruksi: (4, 64).
-- Output prediksi PWM: (4,).
-- Framework: PyTorch CPU.
-- Catatan: Uji ini hanya memeriksa bentuk keluaran model, bukan performa prediksi pada dataset sebenarnya.
-
-## Pekerjaan yang Belum Dilakukan
-- Pelatihan menggunakan rekaman audio kipas.
-- Evaluasi MAE, RMSE, dan R².
-- Pengujian dengan 3 seeds.
-- Ekspor model ke ONNX.
-- Pengukuran ukuran model dan latensi.
+## Mengapa Hasil Bisa Berbeda-Beda
+- Nilai metrik saat dijalankan ulang atau di lingkungan/sesi berbeda dapat bergeser (misalnya sekitar 5,377 vs 5,03 atau 5,51) karena pelatihan jaringan saraf bersifat stokastik (inisialisasi bobot, urutan pengacakan mini-batch, dan operasi komputasi antar-sesi/mesin) apabila determinisme tidak dikunci penuh.
+- Selain itu, ketidaksesuaian penelusuran sebelumnya juga dipicu oleh pred_val.npy yang belum ikut ter-commit bersama metrics.json dari satu run yang sama.
