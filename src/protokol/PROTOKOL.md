@@ -24,4 +24,17 @@
 3. **Penyeragaman target regresi PWM 0 s.d. 255 dan konversi MAE persen:** Label target `y` diseragamkan pada rentang nilai PWM kipas `0.0` s.d. `255.0` untuk seluruh model tim. Untuk pelaporan akhir sesuai kartu kasus, nilai MAE dari skala PWM dikonversi ke persen duty dengan rumus `MAE persen = MAE PWM / 255 * 100`.
 4. **Pemeriksaan anti-bocor otomatis:** Setiap pemanggilan `muat()` menjalankan pemeriksaan `set.isdisjoint` pada himpunan nomor ulangan latih, validasi, dan uji sebelum mengembalikan array.
 
-Persetujuan pembimbing dan tautan PR: *diajukan pada PR ini*.
+## Verifikasi eksplisit pemisahan unit (anti-bocor)
+
+Pemeriksaan unit pemisahan (`ulangan` 1 s.d. 15) dijalankan melalui `py periksa_sesi.py --dir data` (data primer) maupun `py periksa_sesi.py --dir data_simulasi` (data simulasi), serta melalui tiga `assert ...isdisjoint(...)` pada `src/protokol/data.py`:
+
+- **Latih (11 unit, 198 kondisi):** `[1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12]` (`3.762` segmen simulasi / `3.711` segmen data primer)
+- **Validasi (1 unit, 18 kondisi):** `[7]` (`342` segmen simulasi / `338` segmen data primer)
+- **Uji (3 unit, 54 kondisi):** `[13, 14, 15]` (`1.026` segmen simulasi / `1.018` segmen data primer)
+- **Irisan himpunan unit:** `latih & validasi = []`, `latih & uji = []`, `validasi & uji = []` (0 irisan)
+
+## Rujukan PR protokol
+
+- **PR #13:** https://github.com/fabiobanyu/capstone-dl-tim-22/pull/13 (pengajuan awal `PROTOKOL.md` dan pemuat data `src/protokol/data.py` pada data simulasi)
+- **PR #15:** https://github.com/fabiobanyu/capstone-dl-tim-22/pull/15 (penyeragaman target PWM `0-255` dan rumus konversi MAE `% duty`)
+- **PR #24:** https://github.com/fabiobanyu/capstone-dl-tim-22/pull/24 (penyesuaian protokol dan pemuat data untuk data primer `sesi-20261117-220432`)
