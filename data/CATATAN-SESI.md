@@ -64,3 +64,18 @@ Seluruh **270 kondisi dipertahankan** (0 kondisi dikeluarkan). Dua temuan minor 
 | 63 kondisi | Campuran | Campuran | Campuran | **Dipertahankan** | Akibat perbedaan kecil waktu jam *host* (< 1,5 ms) sehingga durasi terliput berada di `19,9986` s.d. `19,9999` s, kondisi tersebut menghasilkan 18 segmen (bukan 19) setelah 1 s transien dibuang tanpa *padding*. |
 
 *Catatan:* Pada sesi ini kolom `pintu_awal` dan `pintu_akhir` di `label.csv` kosong dan sensor digital tidak mencatat gangguan penanda pintu.
+
+---
+
+## 4. Verifikasi Kecocokan `data_hash` Seluruh Anggota Tim
+
+Data primer `sesi-20261117-220432` telah diintegrasikan melalui PR #24 (`https://github.com/fabiobanyu/capstone-dl-tim-22/pull/24`) dengan `data_hash` murni `5c035f31ae305ce00e593692c029b47c` (`periksa_sesi.py`) dan `data_hash` evaluator `c70ef6fa3c33a2da1ff7d7050f56af9b` (`split:2026`). Seluruh anggota tim dan pembanding aktif di `main` sudah menjalankan pelatihan dan tercatat memakai `data_hash` yang sama persis (`n_val = 338`):
+
+| Pemilik / Jalur | Berkas Hasil | `data_hash` | `n_val` | `val_mae` (PWM / % duty) |
+| :--- | :--- | :--- | :---: | :--- |
+| Pembanding (`mfcc_rf`) | `results/baseline/metrics.json` | `c70ef6fa3c33a2da1ff7d7050f56af9b` | 338 | `11.353027` (`4.45%`) |
+| Qois (`123450067` / `tl`) | `results/123450067/metrics.json` | `c70ef6fa3c33a2da1ff7d7050f56af9b` | 338 | `8.536732` (`3.35%`) |
+| Sania (`123450086` / `trf`) | `results/123450086/metrics.json` | `c70ef6fa3c33a2da1ff7d7050f56af9b` | 338 | `4.406243` (`1.73%`) |
+| Rahmah (`123450102` / `ae`) | `results/123450102/metrics.json` | `c70ef6fa3c33a2da1ff7d7050f56af9b` | 338 | `5.376626` (`2.11%`) |
+| Fabio (`123450104` / `cnn`) | `results/123450104/metrics.json` | `c70ef6fa3c33a2da1ff7d7050f56af9b` | 338 | `20.036744` (`7.86%`) |
+
