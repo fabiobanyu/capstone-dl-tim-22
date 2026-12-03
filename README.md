@@ -1,14 +1,68 @@
-# Capstone Deep Learning — starter tim
+# Tim 22 — Estimasi duty PWM kipas dari suara
 
-Template repositori tim untuk **Capstone Deep Learning: Satu Kasus, Lima Keluarga Model**
-(Program Studi Sains Data ITERA, Data Science Workbench). Satu tim = satu repositori yang
-dibuat dari template ini; setiap anggota memiliki satu keluarga model dan satu folder.
+Capstone Deep Learning, Program Studi Sains Data ITERA.
 
-**Kasus dan dataset tiap tim berbeda.** Keduanya ditetapkan tim pengajar (dosen pengampu bersama
-pembimbing) dan tercatat di kartu *Kasus tim* pada Papan Tim Workbench beserta tautan
-datasetnya. Starter ini tidak memuat dataset apa pun; yang dibakukan adalah **cara
-mengevaluasi dan melaporkan**, sehingga lima model tim dibandingkan secara adil dan hasilnya
-dapat direproduksi.
+**Pertanyaan kasus.** Seberapa akurat duty PWM kipas bisa diperkirakan dari rekaman audio satu detik?
+Kami membandingkan CNN, Transfer Learning, Transformer, Autoencoder, dan Random Forest berbasis MFCC.
+Label eksperimen adalah duty PWM yang diperintahkan ke kipas. Bukti untuk kondisi di luar sesi
+rekaman, termasuk ketika putaran melambat pada duty tetap, masih terbatas.
+
+## Data dan evaluasi
+
+Sesi primer `sesi-20261117-220432` berisi 270 kondisi dari 9 taraf duty, 2 status pompa, dan
+15 ulangan. Protokol menghasilkan jendela audio 1 detik setelah detik pertama tiap kondisi dibuang.
+Latih dan validasi dipisah berdasarkan ulangan, dengan 3.711 jendela latih dan 338 jendela validasi.
+Tiga ulangan uji dikunci. Metrik utama adalah galat absolut rata-rata (MAE) dalam persen duty.
+
+Lihat [protokol evaluasi](src/protokol/PROTOKOL.md), [catatan sesi](data/CATATAN-SESI.md),
+[laporan tim](reports/tim.md), dan [log penggunaan AI](AI_LOG.md).
+
+## Hasil awal Sprint 2
+
+CNN mencapai MAE validasi **3,68 ± 0,40% duty** pada tiga seed. Pada seed 1,
+MAE CNN dengan pooling frekuensi naik dari 3,52% ke 7,60% duty saat pita di atas
+900 Hz dibuang. Rincian percobaan ada di [catatan CNN](models/123450104/catatan.md).
+Perbandingan semua jalur dan hasil purwarupa melengkapi draf ini setelah pengukuran tim selesai.
+
+## Cara menjalankan ulang
+
+1. Klon repo dan buka terminal di akarnya. Gunakan lingkungan Python tersendiri.
+
+   ```bash
+   git clone https://github.com/fabiobanyu/capstone-dl-tim-22.git
+   cd capstone-dl-tim-22
+   python -m venv .venv
+   ```
+
+2. Aktifkan lingkungan dengan `./.venv/Scripts/Activate.ps1` di PowerShell atau
+   `source .venv/bin/activate` di Bash. Lalu pasang dependensi.
+
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
+
+3. Ambil arsip sesi dari kartu Data meja di Workbench. Ekstrak ke folder
+   `data/sesi-20261117-220432/` sehingga `label.csv`, `audio_index.csv`, dan `audio/`
+   berada langsung di dalamnya. Daftar berkasnya ada di [manifest](data/MANIFEST.json).
+4. Jalankan pemeriksaan sesi dan pelatihan. Jalur Transfer Learning mengunduh bobot awal
+   MobileNetV3-Small pada pemakaian pertama jika belum tersimpan.
+
+   ```bash
+   python periksa_sesi.py --dir data
+   python run_all.py --seeds 1 2 3
+   ```
+
+   Tabel validasi ditulis ke [hasil komparasi](reports/hasil_komparasi.md).
+   CNN bisa dijalankan terpisah dengan `python models/123450104/run.py --seed 1`.
+
+## Anggota
+
+| Anggota | NIM | Jalur | Peran |
+|---|---|---|---|
+| Fabio Banyu Cyto | 123450104 | CNN | Koordinator |
+| Qois Olifio | 123450067 | Transfer Learning | Penjaga Data & Evaluasi |
+| Sania Dwi Ayu Lestari | 123450086 | Transformer | Integrator |
+| Rahmah Gustriana Deka | 123450102 | Autoencoder dan pembanding non-DL | Analis Utama |
 
 ## Struktur
 

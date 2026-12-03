@@ -10,7 +10,7 @@ CNN memakai label dan prediksi PWM 0–255 sesuai rancangan tim. Kerangka sudah 
 - **Keluaran**: PWM kontinu 0–255. MAE dalam skala ini dikalikan 100/255 untuk dilaporkan dalam persen duty.
 - **Normalisasi**: Dilakukan sekali oleh pemuat data tim berdasarkan statistik data latih; CNN tidak mengulang normalisasi.
 
-## Arsitektur & Keputusan Desain
+## Arsitektur acuan Sprint 1 (P0)
 
 1. **Feature Extractor**:
    - Conv2d(1 -> 16, kernel 3x3, pad 1) + ReLU + MaxPool2d(2)
@@ -52,8 +52,72 @@ Catatan versi sebelumnya mencantumkan data simulasi 270 kondisi. File metrik dan
 
 Evaluator starter menulis `val_mae` dalam satuan yang sama dengan label (PWM 0–255). Untuk MAE persen duty, kalikan `val_mae` dengan 100/255; jangan menyunting `metrics.json` secara manual.
 
-## Rencana Lanjutan (Sprint 1)
+## Sprint 2 — ablation pada data primer
 
-1. Menguji variasi arsitektur (Ablation 1: tanpa Dropout, Ablation 2: penambahan filter / layer konvolusi).
-2. Menjalankan 3 seed (seed 1, 2, 3) dan mencatat tabel komparasi serta variansi MAE.
-3. Mengekspor model ke format ONNX dan mengukur ukuran model (KB) serta latensi inferensi (ms).
+Eksperimen memakai 3.711 jendela latih dan 338 jendela validasi dari protokol tim,
+dengan sidik data evaluator `c70ef6fa3c33a2da1ff7d7050f56af9b`. Semua varian dilatih
+10 epoch dengan batch 32, Adam (`lr=0.001`, `weight_decay=0.0001`) dan MSE. Konfigurasi
+acuan memakai dropout 0,2 dan pooling global. Tiap ablation memakai seed 1.
+
+| Varian | Perubahan terhadap acuan | MAE (PWM) | MAE (% duty) | Kesimpulan |
+|---|---|---:|---:|---|
+| `p0` | Acuan dengan 64 pita | 20,065 | 7,87 | Titik pembanding untuk ablation. |
+| `p1` | Pita yang menerima energi di atas 900 Hz dinolkan pada masukan P0 | 21,163 | 8,30 | MAE naik 0,43 poin persentase dari P0. |
+| `tanpa-dropout` | Dropout diubah dari 0,2 menjadi 0 pada P0 | 18,709 | 7,34 | MAE turun 0,53 poin persentase dari P0. |
+| `pool-frekuensi` | Pooling waktu, dengan delapan grup frekuensi untuk kepala regresi | 8,985 | 3,52 | MAE terendah pada seed 1. |
+| `pool-frekuensi-p1` | Masker 900 Hz pada `pool-frekuensi` | 19,372 | 7,60 | MAE naik 4,07 poin persentase dari versi delapan grup dengan pita penuh. |
+
+Pembatasan memakai dukungan filter mel protokol. Sebanyak 20 dari 64 pita dipertahankan.
+Dimensi tensor tetap sama karena 44 pita lain diganti nol setelah standardisasi.
+Referensi dB per jendela tetap dihitung oleh pemuat data dari spektrum penuh. Ini menguji
+pengaruh menghilangkan pita pada masukan CNN. Selisih pada pooling frekuensi menunjukkan
+informasi pita tinggi membantu model tersebut. Sumber fisik informasinya belum dipastikan.
+
+## Konfigurasi akhir
+
+`pool-frekuensi` mempertahankan posisi relatif pita untuk kepala regresi, dengan 23.809
+parameter dan dropout 0,2. Dipilih berdasarkan MAE validasi terendah pada seed 1.
+
+| Seed | MAE (% duty) | RMSE (PWM) | R² | Waktu (s) |
+|---:|---:|---:|---:|---:|
+| 1 | 3,5237 | 14,0820 | 0,9708 | 21,5 |
+| 2 | 4,1398 | 17,3150 | 0,9559 | 21,8 |
+| 3 | 3,3912 | 11,6765 | 0,9799 | 24,7 |
+| Rerata ± simpangan baku sampel | **3,68 ± 0,40** | | | |
+
+Metrik dan prediksi tiap run tersimpan di [hasil Sprint 2](../../results/123450104/sprint-2/).
+Berkas utama [metrics.json](../../results/123450104/metrics.json) berisi konfigurasi akhir seed 3.
+Pelatihan dijalankan pada CPU laptop dengan Python 3.14, PyTorch 2.14.0, `OMP_NUM_THREADS=4`
+dan `OPENBLAS_NUM_THREADS=1`. Dari akar repo dengan data primer tersedia:
+
+```bash
+python models/123450104/run.py --seed 1 --varian p1
+python models/123450104/run.py --seed 1 --varian tanpa-dropout
+python models/123450104/run.py --seed 1 --out-dir results/123450104/sprint-2/pool-frekuensi/seed-1
+python models/123450104/run.py --seed 2 --out-dir results/123450104/sprint-2/pool-frekuensi/seed-2
+python models/123450104/run.py --seed 3
+```
+
+## Galat per duty dan pemeriksaan kondisi 34
+
+MAE berikut dihitung pada validasi dengan merata-ratakan tiga seed. Puncak berupa frekuensi
+dengan daya Welch tertinggi di atas 0 Hz untuk masing-masing kondisi validasi setelah
+detik pertama dibuang (audio 16 kHz, segmen Welch 4.096 titik).
+
+| PWM | Jendela validasi | MAE (% duty) | Puncak (Hz), pompa 0 / 200 |
+|---:|---:|---:|---:|
+| 0 | 38 | 2,48 | 7,8 / 1.000 |
+| 32 | 38 | 3,31 | 5.000 / 5.000 |
+| 64 | 37 | 5,23 | 2.000 / 2.000 |
+| 96 | 38 | 8,01 | 2.000 / 2.000 |
+| 128 | 37 | 2,27 | 1.000 / 1.000 |
+| 160 | 38 | 3,65 | 1.000 / 1.000 |
+| 192 | 38 | 2,71 | 1.773,4 / 1.000 |
+| 224 | 37 | 2,24 | 2.125 / 1.765,6 |
+| 255 | 37 | 3,21 | 35,2 / 31,2 |
+
+Kondisi 34 (ulangan 4, PWM 96, pompa 0) tetap berada di latih. Puncak dayanya 2.000 Hz
+dan 87,82% daya berada di atas 900 Hz. Kondisi 15 dengan duty dan pompa yang sama pada
+ulangan validasi memiliki puncak yang sama, dengan 51,95% daya di atas 900 Hz. Ini
+memperlihatkan perbedaan komposisi spektral antarulangan. PWM 96 punya MAE validasi terbesar
+dalam tabel, dihitung dari kondisi 15 dan 229, bukan kondisi 34.
