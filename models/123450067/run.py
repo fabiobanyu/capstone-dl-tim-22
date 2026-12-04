@@ -1,14 +1,10 @@
 """Model Transfer Learning (MobileNetV3-Small) untuk regresi nilai PWM kipas.
 
     python models/123450067/run.py --seed 1
+    python models/123450067/run.py --seed 1 --varian p1
     python models/123450067/run.py --seed 1 --final  # sprint terakhir
 
-Alur model:
-    log-mel [N, 64, waktu]
-      -> interpolasi spasial ke (96, 96) + adaptor Conv2d(1 -> 3) + BatchNorm2d
-      -> backbone MobileNetV3-Small pralatih (ImageNet) + AdaptiveAvgPool2d
-      -> kepala regresi (Linear 576 -> 128 -> Hardswish -> Dropout -> Linear 1)
-      -> prediksi PWM kontinu pada rentang 0.0 s.d. 255.0
+Sprint 2 memakai validasi. Data uji hanya dievaluasi oleh Penjaga Data.
 """
 from __future__ import annotations
 
@@ -38,27 +34,38 @@ EPOCH_FINETUNE = 8
 LR_KEPALA = 1e-3
 LR_BACKBONE = 5e-4
 WEIGHT_DECAY = 1e-4
-DROPOUT = 0.2
+
+VARIAN_AKHIR = "pool-frekuensi"
+# (dropout, grup_frekuensi pada keluaran features, potong pita > 900 Hz)
+VARIAN = {
+    "p0": (0.2, 1, False),
+    "p1": (0.2, 1, True),
+    "tanpa-dropout": (0.0, 1, False),
+    "pool-frekuensi": (0.2, 3, False),
+    "pool-frekuensi-p1": (0.2, 3, True),
+}
 
 
 class TransferLearningRegresi(nn.Module):
     """Backbone MobileNetV3-Small pralatih dengan adaptor 1-kanal dan kepala regresi."""
 
-    def __init__(self) -> None:
+    def __init__(self, dropout: float = 0.2, grup_frekuensi: int = 1) -> None:
         super().__init__()
+        if grup_frekuensi not in (1, 3):
+            raise ValueError(f"grup_frekuensi harus 1 atau 3, didapat {grup_frekuensi}")
+        self.grup_frekuensi = grup_frekuensi
         self.adaptor = nn.Sequential(
             nn.Conv2d(1, 3, kernel_size=1, bias=False),
             nn.BatchNorm2d(3),
         )
         backbone = mobilenet_v3_small(weights=MobileNet_V3_Small_Weights.DEFAULT)
         self.features = backbone.features
-        self.avgpool = backbone.avgpool
-        in_fitur = backbone.classifier[0].in_features
+        in_fitur = backbone.classifier[0].in_features * grup_frekuensi
         self.kepala = nn.Sequential(
             nn.Flatten(),
             nn.Linear(in_fitur, 128),
             nn.Hardswish(),
-            nn.Dropout(DROPOUT),
+            nn.Dropout(dropout),
             nn.Linear(128, 1),
         )
 
@@ -66,7 +73,8 @@ class TransferLearningRegresi(nn.Module):
         x = nn.functional.interpolate(x, size=UKURAN_INPUT, mode="bilinear", align_corners=False)
         x = self.adaptor(x)
         x = self.features(x)
-        x = self.avgpool(x)
+        # Rata-ratakan sumbu waktu (dan frekuensi bila grup_frekuensi=1) agar ekspor ONNX stabil.
+        x = x.mean(dim=(2, 3)) if self.grup_frekuensi == 1 else x.mean(dim=3)
         return self.kepala(x).squeeze(1)
 
 
@@ -80,6 +88,15 @@ def siapkan_fitur(X: np.ndarray) -> np.ndarray:
     if not np.isfinite(X).all():
         raise ValueError("Fitur masukan mengandung nilai NaN atau Inf.")
     return X
+
+
+def batasi_pita_mel(X: np.ndarray) -> np.ndarray:
+    """Nolkan pita mel yang menerima energi dari frekuensi di atas 900 Hz."""
+    frekuensi = np.fft.rfftfreq(data.N_FFT, d=1.0 / data.SR)
+    pita_tinggi = np.any(data._MEL_FB[:, frekuensi > 900.0] > 0, axis=1)
+    hasil = X.copy()
+    hasil[:, :, pita_tinggi, :] = 0.0
+    return hasil
 
 
 def _jalankan_epoch(
@@ -119,14 +136,52 @@ def _prediksi_batch(model: TransferLearningRegresi, X: np.ndarray, y_mean: float
     return np.clip(z * y_std + y_mean, 0.0, 255.0).astype(np.float32)
 
 
-def latih_dan_prediksi(seed: int, final: bool) -> tuple[np.ndarray, np.ndarray | None]:
+def _ukur_onnx(model: TransferLearningRegresi, contoh: np.ndarray, path_onnx: Path) -> None:
+    """Ekspor model ke ONNX, lalu ukur ukuran berkas dan latensi CPU satu sampel."""
+    import onnxruntime as ort
+
+    path_onnx.parent.mkdir(parents=True, exist_ok=True)
+    model.eval()
+    x_contoh = torch.from_numpy(contoh[:1])
+    torch.onnx.export(
+        model,
+        (x_contoh,),
+        str(path_onnx),
+        input_names=["log_mel"],
+        output_names=["pwm_z"],
+        opset_version=18,
+        dynamo=False,
+    )
+    ukuran_kb = path_onnx.stat().st_size / 1024.0
+    sesi = ort.InferenceSession(str(path_onnx), providers=["CPUExecutionProvider"])
+    masukan = {sesi.get_inputs()[0].name: contoh[:1]}
+    for _ in range(10):
+        sesi.run(None, masukan)
+    t_mulai = time.perf_counter()
+    for _ in range(100):
+        sesi.run(None, masukan)
+    latensi_ms = (time.perf_counter() - t_mulai) * 1000.0 / 100.0
+    print(f"[{NIM}] ONNX tersimpan di {path_onnx} ({ukuran_kb:.1f} KB, latensi {latensi_ms:.2f} ms/sampel)", flush=True)
+
+
+def latih_dan_prediksi(
+    seed: int,
+    final: bool,
+    varian: str = VARIAN_AKHIR,
+    path_onnx: Path | None = None,
+) -> tuple[np.ndarray, np.ndarray | None]:
     """Kembalikan (pred_val, pred_test|None) dalam rentang target PWM 0.0 s.d. 255.0."""
     torch.manual_seed(seed)
     np.random.seed(seed)
+    dropout, grup_frekuensi, potong_pita = VARIAN[varian]
     Xtr, ytr, Xva, _, Xte, _ = data.muat()
 
     Xtr = siapkan_fitur(Xtr)
     Xva = siapkan_fitur(Xva)
+    if potong_pita:
+        Xtr = batasi_pita_mel(Xtr)
+        Xva = batasi_pita_mel(Xva)
+
     ytr = np.asarray(ytr, dtype=np.float32).reshape(-1)
     if len(Xtr) == 0 or len(Xva) == 0 or len(ytr) != len(Xtr):
         raise ValueError("Data latih/validasi kosong atau jumlah label latih tidak cocok.")
@@ -145,9 +200,13 @@ def latih_dan_prediksi(seed: int, final: bool) -> tuple[np.ndarray, np.ndarray |
         generator=gen,
     )
 
-    model = TransferLearningRegresi()
+    model = TransferLearningRegresi(dropout=dropout, grup_frekuensi=grup_frekuensi)
     n_param = sum(p.numel() for p in model.parameters())
-    print(f"[{NIM}] MobileNetV3-Small TL, input {Xtr.shape[2]}x{Xtr.shape[3]} -> {UKURAN_INPUT}, {n_param:,} parameter", flush=True)
+    print(
+        f"[{NIM}] MobileNetV3-Small TL varian={varian} (dropout={dropout}, grup_f={grup_frekuensi}, "
+        f"potong_900Hz={potong_pita}), {n_param:,} parameter",
+        flush=True,
+    )
 
     # Tahap 1: pemanasan adaptor dan kepala regresi sementara backbone dibekukan.
     for p in model.features.parameters():
@@ -175,6 +234,9 @@ def latih_dan_prediksi(seed: int, final: bool) -> tuple[np.ndarray, np.ndarray |
         loss_ep = _jalankan_epoch(model, loader, opt_ft, scheduler=jadwal, beku_backbone=False)
         print(f"  finetune {ep + 1:2d}/{EPOCH_FINETUNE}  loss {loss_ep:.4f}", flush=True)
 
+    if path_onnx is not None:
+        _ukur_onnx(model, Xva, path_onnx)
+
     pred_val = _prediksi_batch(model, Xva, y_mean, y_std)
     pred_test = None
     if final:
@@ -183,6 +245,8 @@ def latih_dan_prediksi(seed: int, final: bool) -> tuple[np.ndarray, np.ndarray |
         Xte = siapkan_fitur(Xte)
         if len(Xte) == 0:
             raise ValueError("Data uji kosong.")
+        if potong_pita:
+            Xte = batasi_pita_mel(Xte)
         pred_test = _prediksi_batch(model, Xte, y_mean, y_std)
 
     return pred_val, pred_test
@@ -193,15 +257,26 @@ def main() -> None:
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--final", action="store_true", help="sprint terakhir: evaluasi data uji sekali")
     ap.add_argument("--perangkat", default="cpu laptop")
+    ap.add_argument("--varian", choices=VARIAN, default=VARIAN_AKHIR)
+    ap.add_argument("--out-dir", type=Path, help="folder hasil alternatif untuk menyimpan tiap percobaan")
+    ap.add_argument("--ekspor-onnx", type=Path, default=None, help="simpan model ONNX dan ukur latensi CPU")
     a = ap.parse_args()
+
     t0 = time.time()
-    pred_val, pred_test = latih_dan_prediksi(a.seed, a.final)
+    pred_val, pred_test = latih_dan_prediksi(a.seed, a.final, a.varian, a.ekspor_onnx)
     durasi = time.time() - t0
-    out = AKAR / "results" / NIM
+
+    out = a.out_dir or AKAR / "results" / NIM
+    if a.out_dir is None and a.varian != VARIAN_AKHIR:
+        out = out / "sprint-2" / a.varian / f"seed-{a.seed}"
+    out = out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     np.save(out / "pred_val.npy", np.asarray(pred_val))
-    perintah = [sys.executable, "-m", "src.common.evaluate", "--nim", NIM, "--model", JALUR, "--seed", str(a.seed),
-                "--pred-val", str(out / "pred_val.npy"), "--durasi", f"{durasi:.1f}", "--perangkat", a.perangkat]
+    perintah = [
+        sys.executable, "-m", "src.common.evaluate", "--nim", NIM, "--model", JALUR, "--seed", str(a.seed),
+        "--pred-val", str(out / "pred_val.npy"), "--durasi", f"{durasi:.1f}", "--perangkat", a.perangkat,
+        "--out", str(out / "metrics.json"),
+    ]
     if pred_test is not None:
         np.save(out / "pred_test.npy", np.asarray(pred_test))
         perintah += ["--pred-test", str(out / "pred_test.npy")]
