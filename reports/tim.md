@@ -67,3 +67,25 @@ jalur dari klon bersih menunggu integrasi model Sprint 2.
 | Qois Olifio | 123450067 | Transfer Learning | Eksperimen TL, protokol, dan verifikasi sidik data |
 | Sania Dwi Ayu Lestari | 123450086 | Transformer | Eksperimen Transformer, integrasi, dan tabel komparasi |
 | Rahmah Gustriana Deka | 123450102 | Autoencoder dan non-DL | Eksperimen AE dan pembanding, serta purwarupa |
+
+## Purwarupa Inferensi Kartu 26 — 5 Desember 2026
+
+Jalur pembanding non-DL MFCC–Random Forest dengan konfigurasi P0 dipilih
+sebagai purwarupa inferensi. Pada evaluasi tiga seed, jalur ini menghasilkan
+rata-rata MAE validasi 11,50 PWM, lebih rendah daripada konfigurasi P1
+yang menghasilkan rata-rata MAE 31,68 PWM.
+
+Artefak model disimpan pada
+`models/123450102/mfcc_rf_p0_seed1.joblib` dengan ukuran 375,69 KB.
+Pengukuran pada CPU laptop menghasilkan latensi prediksi rata-rata
+112,386 ms dari lima contoh audio berdurasi satu detik.
+
+Lima contoh inferensi diambil dari ulangan validasi 7. Hasil prediksi
+berturut-turut untuk PWM aktual 255, 0, 96, 160, dan 224 adalah
+255,00; 0,00; 128,00; 158,36; dan 196,20 PWM.
+MAE pada lima contoh tersebut sebesar 12,288 PWM.
+
+Model memperkirakan duty PWM kipas berdasarkan karakteristik audio,
+bukan mengukur kecepatan putaran kipas secara langsung. Hasil ini merupakan
+evaluasi awal pada contoh validasi dan tidak menggantikan evaluasi seluruh
+data validasi maupun pengujian akhir.
