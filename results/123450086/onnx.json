@@ -1,0 +1,8 @@
+{
+  "ukuran_onnx_kb": 336.4,
+  "latensi_ms_per_sampel": 0.505,
+  "selisih_maks_onnx_vs_torch": 2.384185791015625e-07,
+  "opset": 18,
+  "iterasi_ukur": 100,
+  "pemanasan": 10
+}
