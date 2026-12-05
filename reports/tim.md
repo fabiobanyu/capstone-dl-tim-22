@@ -68,9 +68,9 @@ jalur dari klon bersih menunggu integrasi model Sprint 2.
 | Sania Dwi Ayu Lestari | 123450086 | Transformer | Eksperimen Transformer, integrasi, dan tabel komparasi |
 | Rahmah Gustriana Deka | 123450102 | Autoencoder dan non-DL | Eksperimen AE dan pembanding, serta purwarupa |
 
-## Purwarupa Inferensi Kartu 26 — 5 Desember 2026
+## Purwarupa Inferensi Kartu 26 ? 5 Desember 2026
 
-Jalur pembanding non-DL MFCC–Random Forest dengan konfigurasi P0 dipilih
+Jalur pembanding non-DL MFCC?Random Forest dengan konfigurasi P0 dipilih
 sebagai purwarupa inferensi. Pada evaluasi tiga seed, jalur ini menghasilkan
 rata-rata MAE validasi 11,50 PWM, lebih rendah daripada konfigurasi P1
 yang menghasilkan rata-rata MAE 31,68 PWM.
