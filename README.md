@@ -156,3 +156,52 @@ optimizer dengan alasan tertulis, ≥ 1 regularisasi, tuning hyperparameter deng
 pencarian, ≥ 2 ablation, 3 seed pada konfigurasi akhir.
 
 Lisensi: MIT. Repo ini masuk Galeri Capstone sebagai portofolio setelah semester berakhir.
+
+## Purwarupa Inferensi Terpilih — Kartu 26
+
+### Pemilihan model
+
+Purwarupa menggunakan pembanding non-DL MFCC–Random Forest konfigurasi P0.
+Model dipilih karena menghasilkan MAE validasi terendah secara konsisten pada
+tiga seed dibandingkan konfigurasi P1.
+
+| Konfigurasi | Rata-rata MAE (PWM) | Rata-rata RMSE (PWM) | Rata-rata R² |
+|---|---:|---:|---:|
+| P0 | 11,50 | 28,83 | 0,8776 |
+| P1 | 31,68 | 44,76 | 0,7050 |
+
+P0 menghasilkan MAE sekitar 63,7% lebih rendah daripada P1. Model akhir
+dilatih menggunakan seed 1 dan disimpan sebagai
+`models/123450102/mfcc_rf_p0_seed1.joblib`.
+
+### Ukuran artefak dan latensi
+
+| Komponen | Hasil |
+|---|---:|
+| Format artefak | Joblib |
+| Ukuran model | 375,69 KB |
+| Perangkat pengukuran | CPU laptop |
+| Durasi audio masukan | 1 detik |
+| Rata-rata latensi prediksi (5 contoh) | 112,386 ms |
+
+### Contoh inferensi data validasi
+
+Lima contoh berikut berasal dari ulangan validasi 7.
+
+| No. | PWM aktual | PWM prediksi | Galat absolut |
+|---:|---:|---:|---:|
+| 1 | 255 | 255,00 | 0,00 |
+| 2 | 0 | 0,00 | 0,00 |
+| 3 | 96 | 128,00 | 32,00 |
+| 4 | 160 | 158,36 | 1,64 |
+| 5 | 224 | 196,20 | 27,80 |
+
+MAE kelima contoh tersebut adalah 12,288 PWM. Nilai ini merupakan ringkasan
+lima contoh, bukan MAE seluruh data validasi.
+
+### Batasan interpretasi
+
+Model memperkirakan duty PWM kipas berdasarkan karakteristik audio, bukan
+mengukur kecepatan putaran kipas secara langsung. Prediksi dibatasi pada
+rentang 0–255 PWM. Contoh inferensi ini menggunakan data validasi dan tidak
+menggunakan ulangan pengujian 13–15.

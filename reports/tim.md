@@ -199,7 +199,7 @@ jalur dari klon bersih menunggu integrasi model Sprint 2.
 - Latensi semua jalur belum diukur di mesin yang sama.
 - Ablation pita di atas 900 Hz untuk Transformer dan AE; sampai ada, bukti pita itu hanya
   mencakup CNN, TL, dan Random Forest.
-- Keputusan purwarupa (kartu #26) dan contoh inferensi finalnya.
+- Keputusan purwarupa (kartu #26): Rahmah mencatat Random Forest P0 beserta lima contoh inferensi (bagian terakhir dokumen ini); belum disepakati tim.
 - CNN dengan 16 grup frekuensi (2,19% pada seed 1) belum dijalankan pada seed 2 dan 3.
 - `data/CATATAN-SESI.md`: baris Rahmah perlu diselaraskan setelah PR #35 masuk, karena
   `results/123450102/metrics.json` menjadi luaran seed 3 (6,548012 PWM, 2,57% duty). Baris
@@ -213,3 +213,27 @@ jalur dari klon bersih menunggu integrasi model Sprint 2.
 | Qois Olifio | 123450067 | Transfer Learning | Eksperimen TL, protokol, dan verifikasi sidik data | `models/123450067/`, `results/123450067/` (ablation, tiga seed, ONNX), `src/protokol/`, `data/CATATAN-SESI.md`, `tests/test_protokol.py`, `reports/contoh_wav/` |
 | Sania Dwi Ayu Lestari | 123450086 | Transformer | Eksperimen Transformer, integrasi, dan tabel komparasi | `models/123450086/` (`run.py`, `catatan.md`), `results/123450086/` (seed 1, `seed2/`, `seed3/`, dua ablation, `onnx.json`), PR #36 |
 | Rahmah Gustriana Deka | 123450102 | Autoencoder dan non-DL | Eksperimen AE dan pembanding, serta purwarupa | `models/123450102/` (`catatan.md`, `ablation1.py`, `ablation2.py`, `export_onnx.py`, `export_mfcc.py`, `inferensi.py`), `results/123450102/`, `results/baseline/p{0,1}_seed{1,2,3}/`, `sprint/sprint-2/123450102.md`, README purwarupa (draf), PR #35 |
+
+## Purwarupa Inferensi Kartu 26 — 5 Desember 2026
+
+Jalur pembanding non-DL MFCC–Random Forest dengan konfigurasi P0 dipilih
+sebagai purwarupa inferensi. Pada evaluasi tiga seed, jalur ini menghasilkan
+rata-rata MAE validasi 11,50 PWM, lebih rendah daripada konfigurasi P1
+yang menghasilkan rata-rata MAE 31,68 PWM.
+
+Artefak model disimpan pada
+`models/123450102/mfcc_rf_p0_seed1.joblib` dengan ukuran 375,69 KB.
+Pengukuran pada CPU laptop menghasilkan latensi prediksi rata-rata
+112,386 ms dari lima contoh audio berdurasi satu detik.
+
+Lima contoh inferensi diambil dari ulangan validasi 7. Hasil prediksi
+berturut-turut untuk PWM aktual 255, 0, 96, 160, dan 224 adalah
+255,00; 0,00; 128,00; 158,36; dan 196,20 PWM.
+MAE pada lima contoh tersebut sebesar 12,288 PWM.
+
+Model memperkirakan duty PWM kipas berdasarkan karakteristik audio,
+bukan mengukur kecepatan putaran kipas secara langsung. Hasil ini merupakan
+evaluasi awal pada contoh validasi dan tidak menggantikan evaluasi seluruh
+data validasi maupun pengujian akhir.
+
+> Catatan penyusun tabel tim: satuan MAE pada bagian ini adalah PWM. Dalam persen duty (faktor 100/255), rerata tiga seed P0 adalah 4,51% dan lima contoh 4,82%. Pada tabel kompromi di atas, P0 memiliki galat tertinggi dari kelima jalur (ridge starter 5,89%), dan cakupan latensi 112,4 ms belum dirinci. Keputusan purwarupa belum disepakati tim.
