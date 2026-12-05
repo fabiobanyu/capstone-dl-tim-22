@@ -15,14 +15,24 @@ Latih dan validasi dipisah berdasarkan ulangan, dengan 3.711 jendela latih dan 3
 Tiga ulangan uji dikunci. Metrik utama adalah galat absolut rata-rata (MAE) dalam persen duty.
 
 Lihat [protokol evaluasi](src/protokol/PROTOKOL.md), [catatan sesi](data/CATATAN-SESI.md),
-[laporan tim](reports/tim.md), dan [log penggunaan AI](AI_LOG.md).
+[laporan tim](reports/tim.md), [log penggunaan AI](AI_LOG.md), dan
+[sampul portofolio](reports/sampul-portofolio.png).
 
-## Hasil awal Sprint 2
+## Hasil Sprint 2
 
-CNN mencapai MAE validasi **3,68 ± 0,40% duty** pada tiga seed. Pada seed 1,
-MAE CNN dengan pooling frekuensi naik dari 3,52% ke 7,60% duty saat pita di atas
-900 Hz dibuang. Rincian percobaan ada di [catatan CNN](models/123450104/catatan.md).
-Perbandingan semua jalur dan hasil purwarupa melengkapi draf ini setelah pengukuran tim selesai.
+| Jalur | MAE validasi (% duty), rerata ± simpangan baku dari tiga seed |
+|---|---:|
+| Autoencoder | 2,20 ± 0,33 |
+| Transformer | 2,26 ± 0,30 |
+| Transfer Learning | 2,79 ± 0,28 |
+| CNN | 3,68 ± 0,40 |
+| MFCC + Random Forest (P0) | 4,51 ± 0,10 |
+
+Seluruh metode memakai 338 jendela validasi yang sama. Pada CNN seed 1, membuang pita di
+atas 900 Hz menaikkan MAE dari 3,52% ke 7,60% duty. Hasil ini menunjukkan bahwa pita tinggi
+membantu prediksi. Sumber fisik sinyal dan kinerja pada kondisi putaran lambat di duty tetap
+masih perlu diverifikasi. Lihat [laporan tim](reports/tim.md) untuk rincian ablation, galat
+menurut status pompa, dan pertimbangan pemilihan purwarupa.
 
 ## Cara menjalankan ulang
 
@@ -41,7 +51,7 @@ Perbandingan semua jalur dan hasil purwarupa melengkapi draf ini setelah penguku
    python -m pip install -r requirements.txt
    ```
 
-3. Ambil arsip sesi dari kartu Data meja di Workbench. Ekstrak ke folder
+3. Ambil arsip sesi dari [Data meja di Workbench](https://sd.itera.ac.id/workbench/meja-5volt#data-meja). Ekstrak ke folder
    `data/sesi-20261117-220432/` sehingga `label.csv`, `audio_index.csv`, dan `audio/`
    berada langsung di dalamnya. Daftar berkasnya ada di [manifest](data/MANIFEST.json).
 4. Jalankan pemeriksaan sesi dan pelatihan. Jalur Transfer Learning mengunduh bobot awal
@@ -49,11 +59,19 @@ Perbandingan semua jalur dan hasil purwarupa melengkapi draf ini setelah penguku
 
    ```bash
    python periksa_sesi.py --dir data
+   python -m pytest -q
    python run_all.py --seeds 1 2 3
    ```
 
-   Tabel validasi ditulis ke [hasil komparasi](reports/hasil_komparasi.md).
+   Perintah terakhir melatih keempat model DL dan Random Forest P0, masing-masing tiga seed.
+   [Hasil komparasi](reports/hasil_komparasi.md) memuat tabel per seed dan ringkasan
+   MAE. Berkas hasil utama tiap anggota diperbarui saat perintah dijalankan.
    CNN bisa dijalankan terpisah dengan `python models/123450104/run.py --seed 1`.
+
+Lingkungan uji tim di JARVIS menggunakan Python 3.14.7, PyTorch 2.14.0+cu126
+dengan eksekusi CPU, torchvision 0.28.0, NumPy 2.5.2, SciPy 1.18.0, pandas 3.0.5,
+scikit-learn 1.9.0, dan joblib 1.5.3. Pengaturan uji adalah `OMP_NUM_THREADS=4`
+dan `OPENBLAS_NUM_THREADS=1`.
 
 ## Anggota
 
@@ -157,13 +175,14 @@ pencarian, ≥ 2 ablation, 3 seed pada konfigurasi akhir.
 
 Lisensi: MIT. Repo ini masuk Galeri Capstone sebagai portofolio setelah semester berakhir.
 
-## Purwarupa Inferensi Terpilih — Kartu 26
+## Purwarupa inferensi yang diajukan — Kartu 26
 
 ### Pemilihan model
 
-Purwarupa menggunakan pembanding non-DL MFCC–Random Forest konfigurasi P0.
-Model dipilih karena menghasilkan MAE validasi terendah secara konsisten pada
-tiga seed dibandingkan konfigurasi P1.
+Purwarupa yang diajukan menggunakan MFCC–Random Forest konfigurasi P0. P0 unggul
+atas P1 pada tiap seed dan tersedia sebagai artefak Joblib berukuran 375,69 KiB
+yang dapat langsung menerima WAV satu detik. Tabel di atas menunjukkan galat
+tiap jalur DL lebih rendah pada validasi yang sama.
 
 | Konfigurasi | Rata-rata MAE (PWM) | Rata-rata RMSE (PWM) | Rata-rata R² |
 |---|---:|---:|---:|
@@ -184,6 +203,11 @@ dilatih menggunakan seed 1 dan disimpan sebagai
 | Durasi audio masukan | 1 detik |
 | Rata-rata latensi prediksi (5 contoh) | 112,386 ms |
 
+Pengukuran awal mencakup prediksi model setelah fitur MFCC siap. Di JARVIS, lima
+WAV di bawah menghasilkan median 26,63 ms untuk prediksi dan 27,55 ms untuk baca
+WAV, ekstraksi MFCC, dan prediksi. Model dimuat sebelum pengukuran, memakai
+pengaturan tersimpan `n_jobs=-1` dan 10 pemanasan.
+
 ### Contoh inferensi data validasi
 
 Lima contoh berikut berasal dari ulangan validasi 7.
@@ -198,6 +222,13 @@ Lima contoh berikut berasal dari ulangan validasi 7.
 
 MAE kelima contoh tersebut adalah 12,288 PWM. Nilai ini merupakan ringkasan
 lima contoh, bukan MAE seluruh data validasi.
+
+Dari akar repo, coba inferensi dengan salah satu contoh WAV yang tersedia.
+Artefak Joblib diekspor dengan scikit-learn 1.9.1, gunakan versi tersebut untuk inferensi.
+
+```bash
+python -m models.123450102.inferensi results/baseline/contoh_validasi_u7.wav
+```
 
 ### Batasan interpretasi
 
