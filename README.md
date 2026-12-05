@@ -157,15 +157,15 @@ pencarian, ≥ 2 ablation, 3 seed pada konfigurasi akhir.
 
 Lisensi: MIT. Repo ini masuk Galeri Capstone sebagai portofolio setelah semester berakhir.
 
-## Purwarupa Inferensi Terpilih ? Kartu 26
+## Purwarupa Inferensi Terpilih — Kartu 26
 
 ### Pemilihan model
 
-Purwarupa menggunakan pembanding non-DL MFCC?Random Forest konfigurasi P0.
+Purwarupa menggunakan pembanding non-DL MFCC–Random Forest konfigurasi P0.
 Model dipilih karena menghasilkan MAE validasi terendah secara konsisten pada
 tiga seed dibandingkan konfigurasi P1.
 
-| Konfigurasi | Rata-rata MAE (PWM) | Rata-rata RMSE (PWM) | Rata-rata R? |
+| Konfigurasi | Rata-rata MAE (PWM) | Rata-rata RMSE (PWM) | Rata-rata R² |
 |---|---:|---:|---:|
 | P0 | 11,50 | 28,83 | 0,8776 |
 | P1 | 31,68 | 44,76 | 0,7050 |
@@ -203,5 +203,5 @@ lima contoh, bukan MAE seluruh data validasi.
 
 Model memperkirakan duty PWM kipas berdasarkan karakteristik audio, bukan
 mengukur kecepatan putaran kipas secara langsung. Prediksi dibatasi pada
-rentang 0?255 PWM. Contoh inferensi ini menggunakan data validasi dan tidak
-menggunakan ulangan pengujian 13?15.
+rentang 0–255 PWM. Contoh inferensi ini menggunakan data validasi dan tidak
+menggunakan ulangan pengujian 13–15.
