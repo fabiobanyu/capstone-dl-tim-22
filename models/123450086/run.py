@@ -2,6 +2,7 @@
 
     python models/123450086/run.py --seed 1
     python models/123450086/run.py --seed 1 --final   # uji hanya sekali, sprint terakhir
+    python models/123450086/run.py --seed 1 --ekspor-onnx   # + ukuran ONNX dan latensi -> results/<nim>/onnx.json
 
 Alur model:
     log-mel [N, 64, waktu]
@@ -106,7 +107,40 @@ def siapkan_fitur(X) -> np.ndarray:
     return X
 
 
-def latih_dan_prediksi(seed: int, final: bool) -> tuple[np.ndarray, np.ndarray | None]:
+def ukur_onnx(model: nn.Module, contoh: np.ndarray) -> dict:
+    """Ekspor model ke ONNX (berkas sementara, tidak di-commit), lalu ukur ukuran dan latensi CPU 1 sampel."""
+    import json
+    import tempfile
+
+    import onnxruntime as ort
+
+    model.eval()
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / f"trf_{NIM}.onnx"
+        torch.onnx.export(model, (torch.from_numpy(contoh[:1]),), str(path),
+                          input_names=["log_mel"], output_names=["pwm_z"], opset_version=18, dynamo=False)
+        ukuran_kb = path.stat().st_size / 1024.0
+        sesi = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+        masukan = {sesi.get_inputs()[0].name: contoh[:1]}
+        with torch.no_grad():
+            selisih = float(np.abs(sesi.run(None, masukan)[0] - model(torch.from_numpy(contoh[:1])).numpy()).max())
+        for _ in range(10):                                 # pemanasan
+            sesi.run(None, masukan)
+        t = time.perf_counter()
+        for _ in range(100):
+            sesi.run(None, masukan)
+        latensi_ms = (time.perf_counter() - t) * 1000.0 / 100.0
+    hasil = {"ukuran_onnx_kb": round(ukuran_kb, 1), "latensi_ms_per_sampel": round(latensi_ms, 3),
+             "selisih_maks_onnx_vs_torch": selisih, "opset": 18, "iterasi_ukur": 100, "pemanasan": 10}
+    print(f"[{NIM}] ONNX {ukuran_kb:.1f} KB, latensi CPU {latensi_ms:.3f} ms/sampel, "
+          f"selisih ONNX vs PyTorch {selisih:.2e}", flush=True)
+    out = AKAR / "results" / NIM
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "onnx.json").write_text(json.dumps(hasil, indent=2) + "\n", encoding="utf-8")
+    return hasil
+
+
+def latih_dan_prediksi(seed: int, final: bool, onnx: bool = False) -> tuple[np.ndarray, np.ndarray | None]:
     torch.manual_seed(seed)
     np.random.seed(seed)
     Xtr, ytr, Xva, _, Xte, _ = data.muat()
@@ -151,6 +185,8 @@ def latih_dan_prediksi(seed: int, final: bool) -> tuple[np.ndarray, np.ndarray |
             z = np.concatenate([model(x).numpy() for x in DataLoader(torch.from_numpy(X), batch_size=128)])
         return np.clip(z * y_std + y_mean, y_min, y_max).astype(np.float32)
 
+    if onnx:
+        ukur_onnx(model, Xva)
     pred_val = prediksi(Xva)
     pred_test = None
     if final:
@@ -172,12 +208,14 @@ def main() -> None:
     ap.add_argument("--tanpa-pos-frek", action="store_true", help="ablation: tanpa positional embedding frekuensi")
     ap.add_argument("--label", default=None,
                     help="simpan hasil ke results/<nim>/<label>/ tanpa menimpa metrics.json utama")
+    ap.add_argument("--ekspor-onnx", action="store_true",
+                    help="ekspor ONNX, ukur ukuran (KB) dan latensi CPU, simpan ke results/<nim>/onnx.json")
     a = ap.parse_args()
     global PATCH_FREKUENSI, PATCH_WAKTU, PAKAI_POS_FREK
     PATCH_FREKUENSI, PATCH_WAKTU = (int(v) for v in a.patch.lower().split("x"))
     PAKAI_POS_FREK = not a.tanpa_pos_frek
     t0 = time.time()
-    pred_val, pred_test = latih_dan_prediksi(a.seed, a.final)
+    pred_val, pred_test = latih_dan_prediksi(a.seed, a.final, a.ekspor_onnx)
     durasi = time.time() - t0
     out = AKAR / "results" / NIM
     out.mkdir(parents=True, exist_ok=True)
@@ -201,6 +239,8 @@ def main() -> None:
                 shutil.copy2(out / nama, tujuan / nama)
             if nama in cadangan:
                 (out / nama).write_bytes(cadangan[nama])
+            elif (out / nama).exists():     # sebelumnya tidak ada: hapus agar folder utama tetap seperti semula
+                (out / nama).unlink()
         print(f"hasil eksperimen disimpan di {tujuan.relative_to(AKAR)}; metrics.json utama dikembalikan", flush=True)
 
 
