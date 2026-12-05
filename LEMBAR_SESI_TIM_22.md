@@ -2,9 +2,10 @@
 
 **Kasus:** Taksiran Kecepatan Kipas dari Suara (Regresi)  
 **Meja Uji:** Ruang Cerdas 5 V, Lab Sains Data ITERA  
-**Jadwal Slot:**
+**Jadwal Slot (rencana awal):**
 - Slot Operator: Kamis, 5 Nov 2026, 10.00–11.00 WIB
 - Slot Otomatis Malam: Jumat, 6 Nov 2026, 00.00–04.00 WIB
+- *Catatan realisasi:* Sesi data primer resmi (`sesi-20261117-220432`) direkam pada 17 November 2026, 22.04–23.43 WIB (lihat `data/CATATAN-SESI.md`).
 **Dosen Pembimbing:** Christyan Tamaro Nadeak  
 **Total Kondisi:** 270 kondisi (Seed: 1022) | Durasi: 20s rekam + 2s jeda (~1 jam 39 menit)
 
@@ -27,8 +28,8 @@
 
 ---
 
-## Sampel 20 Kondisi Pertama (Sesi Siang Operator 5 Nov)
-*Catatan: Seluruh 270 kondisi lengkap dapat dilihat dan dicetak langsung dari berkas `LEMBAR_SESI_TIM_22.html`.*
+## Sampel 25 Kondisi Pertama (Rencana Sesi Awal)
+*Catatan: Seluruh 270 kondisi lengkap tersedia dalam berkas `LEMBAR_SESI_TIM_22.csv`.*
 
 | No | Kondisi ID | Ulangan | Kipas (PWM) | Pompa | Status | Catatan Gangguan / Noise Luar |
 |:--:|:----------:|:-------:|:-----------:|:-----:|:------:|:------------------------------|

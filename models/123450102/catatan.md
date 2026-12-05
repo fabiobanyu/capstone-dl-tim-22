@@ -101,7 +101,7 @@ Model baseline dengan konfigurasi seed 2 diekspor ke format ONNX untuk mengukur 
 - Jumlah fitur masukan: 1.920
 - Format: ONNX
 - Opset: 17
-- Ukuran model: 1.997,79 KB
+- Ukuran model: 1.997,79 KiB
 
 ### Hasil Pengukuran Latensi
 
@@ -118,4 +118,4 @@ Latensi tersebut merupakan waktu inferensi model ONNX untuk satu vektor fitur lo
 
 ### Kesimpulan
 
-Model ONNX baseline seed 2 memiliki ukuran 1.997,79 KB dan rata-rata latensi inferensi sebesar 0,057570 ms per segmen pada CPU laptop. Hasil ini melengkapi evaluasi ukuran model dan kecepatan inferensi, sedangkan evaluasi performa prediksi tetap mengacu pada metrik validasi dari eksperimen tiga seed.
+Model ONNX baseline seed 2 memiliki ukuran 1.997,79 KiB dan rata-rata latensi inferensi sebesar 0,057570 ms per segmen pada CPU laptop. Hasil ini melengkapi evaluasi ukuran model dan kecepatan inferensi, sedangkan evaluasi performa prediksi tetap mengacu pada metrik validasi dari eksperimen tiga seed.

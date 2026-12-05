@@ -76,7 +76,7 @@ Data primer `sesi-20261117-220432` telah diintegrasikan melalui PR #24 (`https:/
 | Pembanding (`mfcc_rf`) | `results/baseline/metrics.json` | `c70ef6fa3c33a2da1ff7d7050f56af9b` | 338 | `11.353027` (`4.45%`) |
 | Qois (`123450067` / `tl`) | `results/123450067/metrics.json` | `c70ef6fa3c33a2da1ff7d7050f56af9b` | 338 | `7.719860` (`3.03%`, Sprint 2 seed 3; `p0` seed 1: `8.536732` / `3.35%` di `sprint-2/p0/seed-1/`) |
 | Sania (`123450086` / `trf`) | `results/123450086/metrics.json` | `c70ef6fa3c33a2da1ff7d7050f56af9b` | 338 | `6.220967` (`2.44%`) |
-| Rahmah (`123450102` / `ae`) | `results/123450102/metrics.json` | `c70ef6fa3c33a2da1ff7d7050f56af9b` | 338 | `5.376626` (`2.11%`) |
+| Rahmah (`123450102` / `ae`) | `results/123450102/metrics.json` | `c70ef6fa3c33a2da1ff7d7050f56af9b` | 338 | `6.548012` (`2.57%`, Sprint 2 seed 3; `seed 1`: `5.376626` / `2.11%` di `metrics_seed1_baseline.json`) |
 | Fabio (`123450104` / `cnn`) | `results/123450104/metrics.json` | `c70ef6fa3c33a2da1ff7d7050f56af9b` | 338 | `8.647530` (`3.39%`, Sprint 2 seed 3) |
 
 ---
