@@ -7,14 +7,14 @@ sesi primer Sprint 1, membandingkan konfigurasi akhir tiap model, dan menguji se
 besar informasi pita di atas 900 Hz membantu prediksi.
 
 Kelima jalur kini punya hasil tiga seed pada validasi yang sama. MAE validasi (% duty, rerata ± sb):
-Transformer **2,02 ± 0,36**, Autoencoder (AE) **2,20 ± 0,33**, Transfer Learning (TL)
+Autoencoder (AE) **2,20 ± 0,33**, Transformer **2,26 ± 0,30**, Transfer Learning (TL)
 **2,79 ± 0,28**, CNN dengan pooling delapan grup frekuensi **3,68 ± 0,40**, dan MFCC + Random
-Forest (konfigurasi P0) **4,51 ± 0,10**. Selisih Transformer dan AE (0,18 poin) lebih kecil
-daripada simpangan baku keduanya, sehingga urutan keduanya belum bisa dipastikan. Kelima jalur
+Forest (konfigurasi P0) **4,51 ± 0,10**. Selisih AE dan Transformer (0,06 poin) jauh lebih kecil
+daripada simpangan baku keduanya, sehingga urutan keduanya tidak bisa dipastikan. Kelima jalur
 lebih baik daripada ridge starter (5,89%); Random Forest paling dekat dengannya.
 
 CNN sekitar 47 kali lebih kecil dan sekitar 21 kali lebih cepat per sampel daripada TL.
-Ukuran dan latensi Transformer belum diukur, dan pemilihan purwarupa belum ditutup.
+Transformer 336,4 KB dan 0,505 ms per sampel. Pemilihan purwarupa belum ditutup.
 Pada pita di atas 900 Hz, galat CNN, TL, dan Random Forest sama-sama naik bila pita itu
 dinolkan; Transformer dan AE belum diuji dengan ablation itu.
 
@@ -40,7 +40,7 @@ tabel melaporkan rerata ± simpangan baku sampel (n − 1).
 |---|---|---:|---:|---|---|---|
 | CNN | 1, 2, 3 | **3,68 ± 0,40** (3,52 / 4,14 / 3,39) | 0,969 ± 0,012 | 23.809 parameter; ONNX 95,3 KB | 0,058 ms (median) | `results/123450104/sprint-2/pool-frekuensi/seed-{1,2,3}/`; ukuran dan latensi: `models/123450104/ukur_onnx.py` |
 | Transfer Learning | 1, 2, 3 | **2,79 ± 0,28** (2,87 / 2,48 / 3,03) | 0,968 ± 0,004 | 1.148.458 parameter; ONNX 4.496,7 KB | 1,20 ms | `results/123450067/sprint-2/pool-frekuensi/seed-{1,2,3}/`; ukuran dan latensi: `models/123450067/catatan.md` |
-| Transformer | 1, 2, 3 | **2,02 ± 0,36** (1,73 / 2,41 / 1,91) | 0,967 ± 0,014 | 72.193 parameter; ukuran ONNX menunggu bukti | Menunggu bukti | `results/123450086/` (`metrics.json` = seed 1; `seed2/`, `seed3/`), PR #36 |
+| Transformer | 1, 2, 3 | **2,26 ± 0,30** (2,44 / 2,41 / 1,91) | 0,963 ± 0,013 | 72.193 parameter; ONNX 336,4 KB (bobot terlatih, seed 1) | 0,505 ms | `results/123450086/` (`metrics.json` = seed 1 jalan ulang 5 Des; `seed2/`, `seed3/`; `onnx.json`), PR #36 |
 | Autoencoder | 1, 2, 3 | **2,20 ± 0,33** (2,11 / 1,92 / 2,57) | 0,975 ± 0,011 | ONNX 1.997,79 KB (dari seed 2; jumlah parameter belum dicatat) | 0,0576 ms (rerata; median 0,0558 ms) | `results/123450102/metrics_seed{1_baseline,2_final,3_final}.json`, PR #35; ukuran dan latensi: `models/123450102/catatan.md` |
 | MFCC + Random Forest (P0) | 1, 2, 3 | **4,51 ± 0,10** (4,45 / 4,63 / 4,45) | 0,878 ± 0,006 | Joblib 375,69 KB | 112,4 ms (rerata 5 contoh; cakupan waktu belum dirinci) | `results/baseline/p0_seed{1,2,3}/`, PR #35; ukuran dan latensi: `README.md` (PR #35) |
 
@@ -49,10 +49,17 @@ Semua baris di atas memakai split dan sidik data yang sama (validasi ulangan 7, 
 yang berbeda dengan cara yang disamakan (ekspor ONNX opset 18, 10 pemanasan, rata-rata 100
 inferensi, ONNX Runtime CPU); rasio latensi hanya indikatif. Bobot CNN pada pengukuran itu belum
 dilatih, dan waktu ekstraksi log-mel tidak terhitung. Pengukuran AE (opset 17, 100 pemanasan,
-1.000 inferensi) juga tidak menyertakan ekstraksi fitur. Latensi Random Forest tidak sebanding
-dengan jalur lain bila menyertakan ekstraksi MFCC, dan catatannya belum merinci hal itu.
-Durasi pelatihan per run: CNN 21,5–24,7 s, TL 192,0–216,3 s, Transformer 53,3–123,0 s,
-AE 16,3–29,5 s, Random Forest 5,5–8,1 s.
+1.000 inferensi) juga tidak menyertakan ekstraksi fitur. Transformer diukur dengan bobot
+terlatih (opset 18, 10 pemanasan, rerata 100 inferensi, ONNX Runtime CPU); keluaran ONNX
+berbeda dari PyTorch paling jauh 2,4e-7, dan ekstraksi log-mel tidak terhitung. Latensi Random
+Forest tidak sebanding dengan jalur lain bila menyertakan ekstraksi MFCC, dan catatannya belum
+merinci hal itu. Durasi pelatihan per run: CNN 21,5–24,7 s, TL 192,0–216,3 s, Transformer
+115,9–124,8 s, AE 16,3–29,5 s, Random Forest 5,5–8,1 s.
+
+Seed 1 Transformer dijalankan ulang pada 5 Desember dengan kode yang sama dengan seed 2, seed 3,
+dan ablation (MAE 6,22 PWM, 2,44% duty). Nilai Sprint 1 (4,41 PWM, 1,73% duty) dibuat dengan
+`run.py` versi lama dan tidak lagi dapat direproduksi, karena perubahan urutan inisialisasi
+mengubah bobot awal seed yang sama (menurut catatan Sania; belum saya reproduksi).
 
 ### Pembanding dasar (validasi, tanpa seed)
 
@@ -74,7 +81,7 @@ langsung dengan tabel tiga seed di atas.
 |---|---:|---|
 | MFCC + Random Forest | 4,45 | `results/baseline/metrics.json` |
 | Transfer Learning | 3,35 | `reports/hasil_komparasi.md`; nilai sama pada `results/123450067/sprint-2/p0/seed-1/` |
-| Transformer | 1,73 | `results/123450086/metrics.json` |
+| Transformer | 1,73 (kode Sprint 1; sejak 5 Des `results/123450086/metrics.json` berisi jalan ulang seed 1: 2,44) | `data/CATATAN-SESI.md` (tabel hasil Sprint 1) |
 | Autoencoder | 2,11 | `results/123450102/metrics.json` |
 | CNN (acuan `p0`) | 7,86 (catatan CNN) atau 7,87 (`p0`, seed 1, latih ulang Sprint 2) | `models/123450104/catatan.md`; `results/123450104/sprint-2/p0/seed-1/` |
 
@@ -98,18 +105,19 @@ Setiap anggota memilih ablation sendiri, jadi baris antarjalur tidak sebanding.
 
 | Jalur | Varian | MAE (% duty) | Catatan |
 |---|---|---:|---|
-| Transformer | konfigurasi akhir (patch 8x8, posisi frekuensi) | 1,73 | seed 1; seed terbaik dari tiga |
-| Transformer | patch 16x16 | 2,87 | PR #36 |
-| Transformer | tanpa positional embedding frekuensi | 2,97 | PR #36 |
+| Transformer | konfigurasi akhir (patch 8x8, posisi frekuensi) | 2,44 | seed 1 jalan ulang 5 Des, kode yang sama dengan ablation |
+| Transformer | patch 16x16 | 2,87 | PR #36; +0,43 poin dari akhir |
+| Transformer | tanpa positional embedding frekuensi | 2,97 | PR #36; +0,53 poin dari akhir |
 | AE | konfigurasi akhir | 2,11 | seed 1 |
 | AE | tanpa reconstruction loss | 2,49 | PR #35 |
 | AE | dimensi laten 16 (bukan 32) | 2,16 | PR #35; selisih 0,05 poin dari akhir |
 | Random Forest | P0 (rerata tiga seed) | 4,51 | `results/baseline/p0_seed*/` |
 | Random Forest | P1, pita mel di atas 900 Hz dinolkan (rerata tiga seed) | 12,42 | `results/baseline/p1_seed*/` |
 
-Pada Transformer, kedua ablation menaikkan galat pada seed 1, tetapi urutan keduanya tidak bisa
-ditentukan: menurut MAE tanpa posisi frekuensi lebih buruk, menurut RMSE dan R² patch 16x16 lebih
-buruk. Selisih keduanya (0,10 poin duty) jauh di bawah simpangan antarseed (0,36). Pada AE, selisih
+Pada Transformer, kedua ablation menaikkan galat pada seed 1 (sekitar 1,4 dan 1,8 kali simpangan
+antarseed 0,30), tetapi urutan keduanya tidak bisa ditentukan: menurut MAE tanpa posisi frekuensi
+lebih buruk, menurut RMSE dan R² patch 16x16 lebih buruk. Selisih keduanya (0,10 poin duty) jauh
+di bawah simpangan antarseed, dan ablation baru satu seed. Pada AE, selisih
 ablation terhadap konfigurasi akhir (0,05 dan 0,38 poin duty) berada dalam simpangan antarseed
 (0,33), sehingga tidak ada ablation yang terbukti memburuk atau memperbaiki.
 
@@ -146,26 +154,29 @@ direkonsiliasi.
 
 ## Rekomendasi
 
-Pemilihan purwarupa belum bisa ditutup: ukuran dan latensi Transformer belum diukur, latensi
-Random Forest tidak sebanding dengan jalur lain, dan ambang ukuran serta latensi B-min tim belum
-tertulis. Dari angka yang ada, kompromi yang tampak:
+Pemilihan purwarupa belum bisa ditutup: latensi Random Forest tidak sebanding dengan jalur lain,
+latensi antarjalur belum diukur di mesin yang sama, dan ambang ukuran serta latensi B-min tim
+belum tertulis. Dari angka yang ada, kompromi yang tampak:
 
 | Jalur | Galat (% duty) | Ukuran | Latensi per sampel | Durasi pelatihan |
 |---|---:|---:|---:|---:|
-| Transformer | 2,02 ± 0,36 | menunggu bukti (72.193 parameter, sekitar 282 KB float32 bila dihitung) | menunggu bukti | 53–123 s |
 | AE | 2,20 ± 0,33 | 1.997,79 KB | 0,058 ms | 16–30 s |
+| Transformer | 2,26 ± 0,30 | 336,4 KB | 0,505 ms | 116–125 s |
 | TL | 2,79 ± 0,28 | 4.496,7 KB | 1,20 ms | sekitar 202 s |
 | CNN | 3,68 ± 0,40 | 95,3 KB | 0,058 ms | sekitar 23 s |
 | MFCC + Random Forest (P0) | 4,51 ± 0,10 | 375,69 KB | 112,4 ms (tidak sebanding) | 5,5–8,1 s |
 
-Berdasarkan angka yang ada, AE lebih akurat daripada TL (selisih 0,59 poin duty, lebih besar
-daripada simpangan baku keduanya), sekitar 2,3 kali lebih kecil, dan sekitar 21 kali lebih cepat;
-latensi itu diukur di laptop berbeda sehingga hanya indikatif. CNN paling kecil (sekitar 21 kali
-lebih kecil daripada AE) dengan latensi setara AE, tetapi galatnya sekitar 1,5 poin duty lebih tinggi.
-Random Forest memiliki galat tertinggi dari kelima jalur dan latensi terpanjang, meskipun
-ukurannya lebih kecil daripada AE dan TL. Transformer memiliki galat terendah, tetapi selisihnya
-dengan AE belum terbedakan dari variasi seed. Tiga seed pada satu ulangan validasi tidak cukup
-untuk uji statistik, dan data uji masih terkunci.
+Berdasarkan angka yang ada, AE dan Transformer hampir sama akurat (selisih 0,06 poin duty,
+tak terbedakan dari variasi seed). Transformer sekitar 6 kali lebih kecil daripada AE (336,4
+lawan 1.997,79 KB), tetapi sekitar 9 kali lebih lambat (0,505 lawan 0,058 ms). Keduanya lebih
+akurat daripada TL (selisih 0,59 dan 0,54 poin duty, lebih besar daripada simpangan baku
+masing-masing); AE sekitar 2,3 kali dan Transformer sekitar 13 kali lebih kecil daripada TL,
+dan latensi keduanya lebih rendah (indikatif saja, karena diukur di laptop berbeda). CNN paling
+kecil (95,3 KB; sekitar 3,5 kali lebih kecil daripada Transformer dan 21 kali daripada AE) dengan
+latensi setara AE, tetapi galatnya sekitar 1,4 sampai 1,5 poin duty lebih tinggi daripada
+Transformer dan AE. Random Forest memiliki galat tertinggi dari kelima jalur dan latensi
+terpanjang, meskipun ukurannya lebih kecil daripada AE dan TL. Tiga seed pada satu ulangan
+validasi tidak cukup untuk uji statistik, dan data uji masih terkunci.
 
 Mana yang layak sebagai purwarupa bergantung pada ambang B-min tim. Catatan Qois menyebut TL
 wajar dipangkas bila B-min mengutamakan ukuran ringkas, tanpa angka ambang. Pilihan awal pada
@@ -181,9 +192,7 @@ jalur dari klon bersih menunggu integrasi model Sprint 2.
 
 ## Bukti yang masih menunggu
 
-- Transformer (Sania): ukuran ONNX dan latensi CPU. Hasil seed 1 di folder utama
-  (53,3 s) dan seed 2 dan 3 (116–123 s) berbeda durasinya; seed 1 belum dijalankan ulang
-  pada kode yang sama untuk memastikan MAE-nya identik.
+- Transformer (Sania): kedua ablation diulang pada seed 2 dan 3 (rencana di `catatan.md`).
 - Autoencoder (Rahmah): jumlah parameter, dan bukti bahwa MAE prediksi ONNX seed 2 sama dengan
   metrik seed 2 (4,891985 PWM).
 - MFCC + Random Forest (Rahmah): rincian cakupan latensi (apakah ekstraksi MFCC termasuk).
@@ -193,7 +202,9 @@ jalur dari klon bersih menunggu integrasi model Sprint 2.
 - Keputusan purwarupa (kartu #26) dan contoh inferensi finalnya.
 - CNN dengan 16 grup frekuensi (2,19% pada seed 1) belum dijalankan pada seed 2 dan 3.
 - `data/CATATAN-SESI.md`: baris Rahmah perlu diselaraskan setelah PR #35 masuk, karena
-  `results/123450102/metrics.json` menjadi luaran seed 3 (6,548012 PWM, 2,57% duty).
+  `results/123450102/metrics.json` menjadi luaran seed 3 (6,548012 PWM, 2,57% duty). Baris
+  Sania juga perlu diselaraskan setelah PR #36 masuk, karena `results/123450086/metrics.json`
+  berubah dari 4,406243 PWM (1,73% duty) menjadi 6,220967 PWM (2,44% duty).
 
 ## Pembagian kerja dan artefak
 
@@ -201,5 +212,5 @@ jalur dari klon bersih menunggu integrasi model Sprint 2.
 |---|---|---|---|---|
 | Fabio Banyu Cyto | 123450104 | CNN | Eksperimen CNN, portofolio, Sprint Goal, log, dan laporan tim | `models/123450104/` (`run.py`, `catatan.md`, `ukur_onnx.py`, `penebak_dasar.py`), `results/123450104/`, `reports/individu/123450104.md`, `reports/tim.md` |
 | Qois Olifio | 123450067 | Transfer Learning | Eksperimen TL, protokol, dan verifikasi sidik data | `models/123450067/`, `results/123450067/` (ablation, tiga seed, ONNX), `src/protokol/`, `data/CATATAN-SESI.md`, `tests/test_protokol.py`, `reports/contoh_wav/` |
-| Sania Dwi Ayu Lestari | 123450086 | Transformer | Eksperimen Transformer, integrasi, dan tabel komparasi | `models/123450086/` (`run.py`, `catatan.md`), `results/123450086/` (seed 1, `seed2/`, `seed3/`, dua ablation), PR #36 |
+| Sania Dwi Ayu Lestari | 123450086 | Transformer | Eksperimen Transformer, integrasi, dan tabel komparasi | `models/123450086/` (`run.py`, `catatan.md`), `results/123450086/` (seed 1, `seed2/`, `seed3/`, dua ablation, `onnx.json`), PR #36 |
 | Rahmah Gustriana Deka | 123450102 | Autoencoder dan non-DL | Eksperimen AE dan pembanding, serta purwarupa | `models/123450102/` (`catatan.md`, `ablation1.py`, `ablation2.py`, `export_onnx.py`, `export_mfcc.py`, `inferensi.py`), `results/123450102/`, `results/baseline/p{0,1}_seed{1,2,3}/`, `sprint/sprint-2/123450102.md`, README purwarupa (draf), PR #35 |
