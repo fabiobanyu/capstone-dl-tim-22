@@ -40,7 +40,7 @@ tabel melaporkan rerata ± simpangan baku sampel (n − 1).
 |---|---|---:|---:|---|---|---|
 | CNN | 1, 2, 3 | **3,68 ± 0,40** (3,52 / 4,14 / 3,39) | 0,969 ± 0,012 | 23.809 parameter; ONNX 95,3 KB | 0,058 ms (median) | `results/123450104/sprint-2/pool-frekuensi/seed-{1,2,3}/`; ukuran dan latensi: `models/123450104/ukur_onnx.py` |
 | Transfer Learning | 1, 2, 3 | **2,79 ± 0,28** (2,87 / 2,48 / 3,03) | 0,968 ± 0,004 | 1.148.458 parameter; ONNX 4.496,7 KB | 1,20 ms | `results/123450067/sprint-2/pool-frekuensi/seed-{1,2,3}/`; ukuran dan latensi: `models/123450067/catatan.md` |
-| Transformer | 1, 2, 3 | **2,26 ± 0,30** (2,44 / 2,41 / 1,91) | 0,963 ± 0,013 | 72.193 parameter; ONNX 336,4 KB (bobot terlatih, seed 1) | 0,505 ms | `results/123450086/` (`metrics.json` = seed 1 jalan ulang 5 Des; `seed2/`, `seed3/`; `onnx.json`), PR #36 |
+| Transformer | 1, 2, 3 | **2,26 ± 0,30** (2,44 / 2,41 / 1,91) | 0,963 ± 0,013 | 72.193 parameter; ONNX 336,4 KB (bobot terlatih, seed 1) | 0,505 ms | `results/123450086/` (`metrics.json` = seed 1 jalan ulang 5 Des; `seed2/`, `seed3/`; `onnx.json`), PR #36 (sudah di `main`) |
 | Autoencoder | 1, 2, 3 | **2,20 ± 0,33** (2,11 / 1,92 / 2,57) | 0,975 ± 0,011 | ONNX 1.997,79 KB (dari seed 2; jumlah parameter belum dicatat) | 0,0576 ms (rerata; median 0,0558 ms) | `results/123450102/metrics_seed{1_baseline,2_final,3_final}.json`, PR #35; ukuran dan latensi: `models/123450102/catatan.md` |
 | MFCC + Random Forest (P0) | 1, 2, 3 | **4,51 ± 0,10** (4,45 / 4,63 / 4,45) | 0,878 ± 0,006 | Joblib 375,69 KB | 112,4 ms (rerata 5 contoh; cakupan waktu belum dirinci) | `results/baseline/p0_seed{1,2,3}/`, PR #35; ukuran dan latensi: `README.md` (PR #35) |
 
@@ -81,7 +81,7 @@ langsung dengan tabel tiga seed di atas.
 |---|---:|---|
 | MFCC + Random Forest | 4,45 | `results/baseline/metrics.json` |
 | Transfer Learning | 3,35 | `reports/hasil_komparasi.md`; nilai sama pada `results/123450067/sprint-2/p0/seed-1/` |
-| Transformer | 1,73 (kode Sprint 1; sejak 5 Des `results/123450086/metrics.json` berisi jalan ulang seed 1: 2,44) | `data/CATATAN-SESI.md` (tabel hasil Sprint 1) |
+| Transformer | 1,73 (kode Sprint 1; sejak PR #36 masuk `main` pada 5 Des, `results/123450086/metrics.json` berisi jalan ulang seed 1: 2,44) | `data/CATATAN-SESI.md` (tabel hasil Sprint 1) |
 | Autoencoder | 2,11 | `results/123450102/metrics.json` |
 | CNN (acuan `p0`) | 7,86 (catatan CNN) atau 7,87 (`p0`, seed 1, latih ulang Sprint 2) | `models/123450104/catatan.md`; `results/123450104/sprint-2/p0/seed-1/` |
 
@@ -203,8 +203,7 @@ jalur dari klon bersih menunggu integrasi model Sprint 2.
 - CNN dengan 16 grup frekuensi (2,19% pada seed 1) belum dijalankan pada seed 2 dan 3.
 - `data/CATATAN-SESI.md`: baris Rahmah perlu diselaraskan setelah PR #35 masuk, karena
   `results/123450102/metrics.json` menjadi luaran seed 3 (6,548012 PWM, 2,57% duty). Baris
-  Sania juga perlu diselaraskan setelah PR #36 masuk, karena `results/123450086/metrics.json`
-  berubah dari 4,406243 PWM (1,73% duty) menjadi 6,220967 PWM (2,44% duty).
+  Sania sudah diselaraskan di cabang ini ke 6,220967 PWM (2,44% duty) setelah PR #36 masuk.
 
 ## Pembagian kerja dan artefak
 
