@@ -63,9 +63,12 @@ menurut status pompa, dan pertimbangan pemilihan purwarupa.
    python run_all.py --seeds 1 2 3
    ```
 
-   Perintah terakhir melatih keempat model DL dan Random Forest P0, masing-masing tiga seed.
-   [Hasil komparasi](reports/hasil_komparasi.md) memuat tabel per seed dan ringkasan
-   MAE. Berkas hasil utama tiap anggota diperbarui saat perintah dijalankan.
+   Perintah terakhir menjalankan pembanding MFCC + Random Forest P0 untuk seed pertama (`--seed 1`),
+   lalu melatih keempat model DL masing-masing tiga seed (total 13 pelatihan) dan menulis
+   tabel per seed ke [hasil komparasi](reports/hasil_komparasi.md). Untuk mengulang Random Forest P0
+   pada seed 2 dan 3 secara terpisah, jalankan `python -m src.baseline_mfcc --seed 2` dan
+   `python -m src.baseline_mfcc --seed 3`. Berkas hasil utama tiap anggota di `results/` ikut
+   diperbarui secara lokal saat perintah dijalankan (jangan di-*commit* bila hanya menguji ulang).
    CNN bisa dijalankan terpisah dengan `python models/123450104/run.py --seed 1`.
 
 Lingkungan uji tim di JARVIS menggunakan Python 3.14.7, PyTorch 2.14.0+cu126
@@ -198,7 +201,7 @@ dilatih menggunakan seed 1 dan disimpan sebagai
 | Komponen | Hasil |
 |---|---:|
 | Format artefak | Joblib |
-| Ukuran model | 375,69 KB |
+| Ukuran model | 375,69 KiB |
 | Perangkat pengukuran | CPU laptop |
 | Durasi audio masukan | 1 detik |
 | Rata-rata latensi prediksi (5 contoh) | 112,386 ms |
@@ -224,7 +227,9 @@ MAE kelima contoh tersebut adalah 12,288 PWM. Nilai ini merupakan ringkasan
 lima contoh, bukan MAE seluruh data validasi.
 
 Dari akar repo, coba inferensi dengan salah satu contoh WAV yang tersedia.
-Artefak Joblib diekspor dengan scikit-learn 1.9.1, gunakan versi tersebut untuk inferensi.
+Artefak Joblib diekspor dengan scikit-learn 1.9.1; gunakan versi tersebut untuk inferensi tanpa
+peringatan versi (saat dimuat dengan scikit-learn 1.9.0, muncul `InconsistentVersionWarning`
+dengan hasil prediksi lima contoh yang sama).
 
 ```bash
 python -m models.123450102.inferensi results/baseline/contoh_validasi_u7.wav

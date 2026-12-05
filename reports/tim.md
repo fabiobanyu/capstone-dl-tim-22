@@ -195,7 +195,7 @@ mesin dan metode ukur. Ambang ukuran dan latensi B-min tim belum ditetapkan.
 
 | Jalur | Galat (% duty) | Ukuran | Latensi per sampel | Durasi pelatihan |
 |---|---:|---:|---:|---:|
-| AE | 2,20 ± 0,33 | 1.997,79 KB | 0,058 ms | 16–30 s |
+| AE | 2,20 ± 0,33 | 1.997,79 KiB | 0,058 ms | 16–30 s |
 | Transformer | 2,26 ± 0,30 | 336,4 KB | 0,505 ms | 116–125 s |
 | TL | 2,79 ± 0,28 | 4.496,7 KB | 1,20 ms | sekitar 202 s |
 | CNN | 3,68 ± 0,40 | 95,3 KB | 0,058 ms | sekitar 23 s |
@@ -203,7 +203,7 @@ mesin dan metode ukur. Ambang ukuran dan latensi B-min tim belum ditetapkan.
 
 Berdasarkan angka yang ada, AE dan Transformer hampir sama akurat (selisih 0,06 poin duty,
 tak terbedakan dari variasi seed). Transformer sekitar 6 kali lebih kecil daripada AE (336,4
-lawan 1.997,79 KB), tetapi sekitar 9 kali lebih lambat (0,505 lawan 0,058 ms). Keduanya lebih
+KB lawan 1.997,79 KiB), tetapi sekitar 9 kali lebih lambat (0,505 lawan 0,058 ms). Keduanya lebih
 akurat daripada TL (selisih 0,59 dan 0,54 poin duty, lebih besar daripada simpangan baku
 masing-masing); AE sekitar 2,3 kali dan Transformer sekitar 13 kali lebih kecil daripada TL,
 dan latensi keduanya lebih rendah (indikatif saja, karena diukur di laptop berbeda). CNN paling
@@ -220,26 +220,33 @@ alur tersedia. Pilihan untuk penggunaan di meja menunggu hasil pengukuran atau r
 
 ## Reproduksi dari klon bersih
 
-Pada 5 Desember 2026, klon bersih `main` di commit `7caae61` dengan pembaruan
-`run_all.py` lulus lima tes protokol. Perintah `python run_all.py --seeds 1 2 3`
-menyelesaikan 15 pelatihan pada CPU laptop Windows JARVIS dalam **927,0 detik**
-(15 menit 27 detik). Klon diisi data sesi tim dan dijalankan dengan lingkungan
-Python 3.14.7 yang sudah terpasang (PyTorch 2.14.0+cu126, torchvision 0.28.0,
-scikit-learn 1.9.0, `OMP_NUM_THREADS=4`, `OPENBLAS_NUM_THREADS=1`).
-Semua run memakai `data_hash` `c70ef6fa3c33a2da1ff7d7050f56af9b` dan 338 jendela
-validasi. Data uji tetap terkunci.
+Ada dua pengujian reproduksi dengan `python run_all.py --seeds 1 2 3` pada data primer yang sama
+(`data_hash` `c70ef6fa3c33a2da1ff7d7050f56af9b`, 338 jendela validasi, data uji tetap terkunci):
 
-| Jalur | Arsip eksperimen tim (% duty) | Klon bersih JARVIS (% duty) |
-|---|---:|---:|
-| CNN | 3,68 ± 0,40 | 3,68 ± 0,40 |
-| Transfer Learning | 2,79 ± 0,28 | 2,65 ± 0,33 |
-| Transformer | 2,26 ± 0,30 | 2,09 ± 0,20 |
-| Autoencoder | 2,20 ± 0,33 | 1,91 ± 0,60 |
-| MFCC + Random Forest (P0) | 4,51 ± 0,10 | 4,51 ± 0,10 |
+1. **Uji integrasi di `main` ([tabel hasil komparasi](hasil_komparasi.md), commit `9409e8d`, PR #38, 5 Desember 2026):**
+   Memakai `run_all.py` di `main` yang menjalankan pembanding MFCC + Random Forest seed 1 saja dan keempat
+   jalur DL masing-masing tiga seed (total 13 pelatihan, tanpa tabel ringkasan otomatis).
+2. **Uji klon bersih di JARVIS (5 Desember 2026):**
+   Memakai rancangan `run_all.py` yang menjalankan Random Forest P0 tiga seed dan keempat jalur DL tiga seed
+   (15 pelatihan dalam **927,0 detik** atau 15 menit 27 detik) di Python 3.14.7, PyTorch 2.14.0+cu126,
+   torchvision 0.28.0, scikit-learn 1.9.0, `OMP_NUM_THREADS=4`, `OPENBLAS_NUM_THREADS=1`, dan lulus lima tes protokol.
+   Rancangan skrip itu disiapkan di branch sementara dan tidak digabung ke `main`, sedangkan `main` tetap memakai
+   `run_all.py` versi 13 pelatihan yang sudah diverifikasi di PR #38.
 
-MAE tiap seed CNN dan Random Forest cocok dengan arsip. MAE tiga jalur DL lainnya
-bervariasi saat dilatih ulang. Penyebab selisih belum diisolasi. Berkas hasil asli
-tiap anggota dipertahankan dan [tabel hasil uji ulang](hasil_komparasi.md) disimpan terpisah.
+| Jalur | Arsip eksperimen tim (% duty) | Uji `main` PR #38 (% duty) | Klon bersih JARVIS (% duty) |
+|---|---:|---:|---:|
+| CNN | 3,68 ± 0,40 | 3,66 ± 0,33 | 3,68 ± 0,40 |
+| Transfer Learning | 2,79 ± 0,28 | 2,92 ± 0,33 | 2,65 ± 0,33 |
+| Transformer | 2,26 ± 0,30 | 2,26 ± 0,30 | 2,09 ± 0,20 |
+| Autoencoder | 2,20 ± 0,33 | 2,17 ± 0,38 | 1,91 ± 0,60 |
+| MFCC + Random Forest (P0) | 4,51 ± 0,10 | 4,45 (seed 1 saja) | 4,51 ± 0,10 |
+
+Pada uji klon bersih JARVIS, MAE tiap seed CNN dan Random Forest cocok persis dengan arsip. Pada uji
+integrasi di `main` (PR #38), nilai Transformer seed 1–3 cocok persis dengan arsip (6,2210 / 6,1569 /
+4,8732 PWM) dan MFCC + RF seed 1 cocok dengan `results/baseline/metrics.json` (11,3530 PWM), sedangkan
+CNN, TL, dan AE sedikit berbeda antar-lingkungan. Penyebab selisih belum diisolasi. Berkas hasil asli
+tiap anggota di `results/` tetap dipertahankan dan [tabel hasil komparasi](hasil_komparasi.md)
+memuat keluaran per seed dari `run_all.py` di `main`.
 
 ## Bukti yang masih menunggu
 
@@ -269,7 +276,7 @@ rata-rata MAE validasi 11,50 PWM, lebih rendah daripada konfigurasi P1
 yang menghasilkan rata-rata MAE 31,68 PWM.
 
 Artefak model disimpan pada
-`models/123450102/mfcc_rf_p0_seed1.joblib` dengan ukuran 375,69 KB.
+`models/123450102/mfcc_rf_p0_seed1.joblib` dengan ukuran 375,69 KiB.
 Pengukuran awal pada CPU laptop menghasilkan latensi prediksi rata-rata
 112,386 ms dari lima contoh audio berdurasi satu detik. Uji ulang di JARVIS
 menghasilkan median 26,63 ms untuk prediksi dan 27,55 ms untuk alur baca WAV,
