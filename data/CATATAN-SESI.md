@@ -77,5 +77,26 @@ Data primer `sesi-20261117-220432` telah diintegrasikan melalui PR #24 (`https:/
 | Qois (`123450067` / `tl`) | `results/123450067/metrics.json` | `c70ef6fa3c33a2da1ff7d7050f56af9b` | 338 | `8.536732` (`3.35%`) |
 | Sania (`123450086` / `trf`) | `results/123450086/metrics.json` | `c70ef6fa3c33a2da1ff7d7050f56af9b` | 338 | `4.406243` (`1.73%`) |
 | Rahmah (`123450102` / `ae`) | `results/123450102/metrics.json` | `c70ef6fa3c33a2da1ff7d7050f56af9b` | 338 | `5.376626` (`2.11%`) |
-| Fabio (`123450104` / `cnn`) | `results/123450104/metrics.json` | `c70ef6fa3c33a2da1ff7d7050f56af9b` | 338 | `20.036744` (`7.86%`) |
+| Fabio (`123450104` / `cnn`) | `results/123450104/metrics.json` | `c70ef6fa3c33a2da1ff7d7050f56af9b` | 338 | `8.647530` (`3.39%`, Sprint 2 seed 3) |
+
+---
+
+## 5. WAV Contoh per Duty, Spektrum Puncak, dan Kondisi 34 (Sprint 2)
+
+Untuk pemeriksaan pendengaran serta analisis dugaan dengung switching PWM (> 900 Hz) terhadap putaran bilah, disiapkan 9 berkas cuplikan audio 16 kHz mono 16-bit PCM (durasi 3 detik kondisi stabil setelah 1 detik transien, `pompa = 0`, seluruhnya diambil dari ulangan latih tanpa menyentuh validasi maupun uji):
+
+| Duty (PWM) | Sumber Kondisi | Berkas Contoh | Puncak Welch (Hz) | Daya > 900 Hz (%) |
+|---:|:---:|:---|---:|---:|
+| `0` | `no=27` (`ulangan 2`) | `reports/contoh_wav/duty_000.wav` | `492.2` | `9.97%` |
+| `32` | `no=14` (`ulangan 4`) | `reports/contoh_wav/duty_032.wav` | `5000.0` | `76.97%` |
+| `64` | `no=67` (`ulangan 4`) | `reports/contoh_wav/duty_064.wav` | `2043.0` | `92.15%` |
+| `96` | `no=3` (`ulangan 12`) | `reports/contoh_wav/duty_096.wav` | `2000.0` | `86.63%` |
+| `128` | `no=24` (`ulangan 12`) | `reports/contoh_wav/duty_128.wav` | `1000.0` | `84.16%` |
+| `160` | `no=6` (`ulangan 1`) | `reports/contoh_wav/duty_160.wav` | `1000.0` | `78.75%` |
+| `192` | `no=8` (`ulangan 3`) | `reports/contoh_wav/duty_192.wav` | `2113.3` | `80.96%` |
+| `224` | `no=52` (`ulangan 3`) | `reports/contoh_wav/duty_224.wav` | `31.2` | `67.66%` |
+| `255` | `no=16` (`ulangan 6`) | `reports/contoh_wav/duty_255.wav` | `35.2` | `21.98%` |
+
+- **Diagnostik Kondisi 34 (`no=34`, `ulangan 4`, `PWM 96`, `pompa 0`):** Tetap dipertahankan di kelompok latih. Pengukuran spektrum Welch (4.096 titik pada 16 kHz setelah buang 1 detik transien) menunjukkan puncak daya pada `2.000,0 Hz` dengan `88,01%` total daya berada di atas `900 Hz` (`RMS = 0.00792`), sejalan dengan pola harmonik switching pada kondisi `PWM 96` lainnya (`no=3` di atas: puncak `2.000,0 Hz`, `86,63%` > 900 Hz).
+- **PWM vs putaran:** Nilai target pada dataset adalah duty PWM perintah, bukan RPM fisik bilah. Ketika kipas mati (`PWM 0`) atau tersambung penuh (`PWM 255`), fraksi daya > 900 Hz rendah (`9,97%` dan `21,98%`), sedangkan pada PWM menengah (`32..224`) fraksi daya > 900 Hz melonjak ke `67,66%..92,15%`. Temuan ini menjadi dasar pengujian ablation `P0` vs `P1` (> 900 Hz dibuang) pada Sprint 2.
 
