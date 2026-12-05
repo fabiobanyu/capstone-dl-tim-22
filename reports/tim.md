@@ -1,30 +1,69 @@
-# Laporan tim — <Nama tim>
-
-Satu dokumen bersama, enam bagian. Angka di bagian Hasil ditarik dari `results/*/metrics.json`
-(tabel otomatis: `reports/hasil_komparasi.md` dari `python run_all.py`).
+# Laporan Tim 22 — Sprint 2
 
 ## Ringkasan
-Apa yang dibandingkan, pada kasus apa, dan satu kalimat temuan utama.
+
+Kami mengestimasi duty PWM kipas dari jendela audio satu detik. Sprint 2 memakai kembali
+sesi primer Sprint 1, membandingkan konfigurasi akhir tiap model, dan menguji seberapa
+besar informasi pita di atas 900 Hz membantu prediksi.
+
+CNN dengan pooling yang mempertahankan delapan grup frekuensi mencapai MAE validasi
+**3,68 ± 0,40% duty** pada tiga seed. Hasil seluruh jalur dan pengukuran purwarupa
+melengkapi perbandingan tim.
 
 ## Protokol
-Apa yang membuat perbandingan antar-model adil: split beku (seed 2026), metrik, anggaran
-komputasi, jumlah seed, cara data uji dievaluasi (sekali, oleh siapa, kapan).
+
+Sesi `sesi-20261117-220432` terdiri atas 270 kondisi. Split beku per ulangan memakai
+seed 2026. Ada 3.711 jendela latih dan 338 jendela validasi. Statistik normalisasi dihitung
+dari latih. CNN, Transfer Learning, Transformer, dan Autoencoder memakai log-mel 64 pita,
+sedangkan pembanding non-DL memakai statistik MFCC dan Random Forest. Ketentuan lengkap ada di
+[protokol evaluasi](../src/protokol/PROTOKOL.md). Sidik data evaluator adalah
+`c70ef6fa3c33a2da1ff7d7050f56af9b`. Evaluasi Sprint 2 memakai validasi.
 
 ## Hasil
-Tabel komparasi lima model (+ baseline): val_acc dan val_macro_f1 rerata ± sb dari 3 seed,
-jumlah parameter, durasi, test_acc (sekali). Satu analisis kesalahan per model (kelas yang
-sering tertukar).
+
+MAE dihitung dalam persen duty dengan mengalikan MAE PWM dengan 100/255. Untuk tiga seed,
+laporkan rerata ± simpangan baku sampel. Sumber hasil per run adalah `results/`.
+
+| Jalur | MAE validasi (% duty), rerata ± sb | Catatan |
+|---|---:|---|
+| CNN | **3,68 ± 0,40** | [Ablation, tiga seed, dan galat per duty](../models/123450104/catatan.md#sprint-2--ablation-pada-data-primer) |
+| Transfer Learning | Menunggu hasil Sprint 2 | — |
+| Transformer | Menunggu hasil Sprint 2 | — |
+| Autoencoder | Menunggu hasil Sprint 2 | — |
+| MFCC + Random Forest | Menunggu hasil Sprint 2 | — |
+| Penebak konstan dan ridge | Menunggu hasil terverifikasi | — |
 
 ## Analisis
-Mengapa hasilnya berbeda: penjelasan mekanistik yang diuji (bukan hanya "A lebih baik dari
-B"); bedakan fakta eksperimen, interpretasi, dan dugaan.
+
+Label sesi adalah duty yang diperintahkan. Dugaan bahwa model membaca dengung elektronik diuji
+dengan membatasi pita log-mel hingga 900 Hz. Penurunan akurasi setelah pembatasan menunjukkan bahwa
+pita tinggi membawa informasi prediktif. Untuk menguji hubungan dengan putaran bilah diperlukan
+pengamatan kecepatan pada duty tetap. Sesi ini juga belum mencakup evaluasi pada kebisingan siang.
+
+Untuk CNN dengan pooling frekuensi, MAE seed 1 naik dari 3,52% ke 7,60% duty saat pita
+tinggi dibuang. Pada CNN acuan, MAE naik dari 7,87% ke 8,30% duty. Besarnya pengaruh pita
+tinggi berbeda menurut arsitektur.
+
+Kondisi 34 (ulangan 4, PWM 96, pompa 0) tetap di kelompok latih. Puncak spektrumnya
+2.000 Hz, dengan 87,82% daya di atas 900 Hz. Pada validasi, galat CNN terbesar menurut
+taraf duty juga jatuh pada PWM 96 (MAE 8,01% duty pada kondisi 15 dan 229).
 
 ## Rekomendasi
-Model mana yang layak untuk anggaran komputasi ini, dengan alasan dari bukti dan batas
-berlakunya.
+
+Pemilihan purwarupa menunggu hasil tiga seed, ukuran artefak, dan latensi satu contoh di CPU.
+Setelah model dipilih, README merangkum alasan pemilihan dan 3–5 contoh prediksi validasi.
+
+Pada 4 Desember 2026, reproduksi khusus CNN dari ekspor bersih commit `eaacdea`
+menghasilkan metrik tiga seed yang sama dan data hash yang cocok. Perintah
+`python run_all.py --seeds 1 2 3 --hanya 123450104 --tanpa-baseline` selesai dalam
+107,4 detik pada CPU laptop JARVIS dengan lingkungan Python lokal. Reproduksi semua
+jalur dari klon bersih menunggu integrasi model Sprint 2.
 
 ## Pembagian kerja
-| Anggota | NIM | Jalur | Tugas sampingan | Bagian laporan yang ditulis |
-|---|---|---|---|---|
 
-Komponen yang tidak tersedia (bila ada): siapa, mengapa, dan dampaknya pada komparasi.
+| Anggota | NIM | Jalur | Tanggung jawab Sprint 2 |
+|---|---|---|---|
+| Fabio Banyu Cyto | 123450104 | CNN | Eksperimen CNN, portofolio, Sprint Goal, log, dan laporan tim |
+| Qois Olifio | 123450067 | Transfer Learning | Eksperimen TL, protokol, dan verifikasi sidik data |
+| Sania Dwi Ayu Lestari | 123450086 | Transformer | Eksperimen Transformer, integrasi, dan tabel komparasi |
+| Rahmah Gustriana Deka | 123450102 | Autoencoder dan non-DL | Eksperimen AE dan pembanding, serta purwarupa |

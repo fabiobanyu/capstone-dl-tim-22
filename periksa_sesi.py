@@ -9,10 +9,11 @@ Memeriksa:
 2. Kenaikan arus listrik kipas di daya.csv terhadap nilai PWM (monotonisitas).
 3. Integritas seluruh berkas audio .wav (dan kecocokan SHA-256 terhadap manifest.json sesi).
 4. Perhitungan sidik data (data_hash) untuk disinkronkan ke seluruh anggota tim.
+5. Pembagian unit pemisahan (ulangan) yang bebas irisan antara latih, validasi, dan uji.
 
 Contoh pemakaian:
     py periksa_sesi.py --dir data
-    py periksa_sesi.py --dir data/sesi-20261117-220432
+    py periksa_sesi.py --dir data_simulasi
 """
 from __future__ import annotations
 
@@ -28,7 +29,8 @@ from scipy.io import wavfile
 
 AKAR = Path(__file__).resolve().parent
 sys.path.insert(0, str(AKAR))
-from src.common import manifest  # noqa: E402
+from src.common import manifest, split  # noqa: E402
+from src.protokol import data as protokol_data  # noqa: E402
 
 
 def _temukan_folder_sesi(folder_data: Path) -> Path:
@@ -182,6 +184,50 @@ def _periksa_audio(folder_sesi: Path, df_label: pd.DataFrame, n_kondisi: int) ->
     return True
 
 
+def _periksa_pembagian_unit(df_label: pd.DataFrame) -> bool:
+    print("\n[5] Pemeriksaan Pembagian Unit Pemisahan (Anti-Bocor):")
+    kol_ulangan = next((c for c in ("Ulangan", "ulangan", "rep") if c in df_label.columns), None)
+    if kol_ulangan is None:
+        print("    - [GAGAL] Kolom unit pemisahan ('Ulangan'/'ulangan'/'rep') tidak ditemukan.")
+        return False
+
+    unit_per_baris = df_label[kol_ulangan].map(protokol_data._nomor_ulangan)
+    semua_unit = sorted(set(unit_per_baris))
+    non_uji = np.array([u for u in semua_unit if u not in protokol_data.ULANGAN_UJI])
+    if len(non_uji) < 2:
+        print(f"    - [GAGAL] Unit non-uji terlalu sedikit untuk dibagi ({len(non_uji)} unit).")
+        return False
+
+    idx_tr, idx_va = split.indeks(len(non_uji))
+    u_latih = sorted(non_uji[idx_tr].tolist())
+    u_val = sorted(non_uji[idx_va].tolist())
+    u_uji = sorted(u for u in semua_unit if u in protokol_data.ULANGAN_UJI)
+
+    s_latih, s_val, s_uji = set(u_latih), set(u_val), set(u_uji)
+    irisan_lv = sorted(s_latih & s_val)
+    irisan_lu = sorted(s_latih & s_uji)
+    irisan_vu = sorted(s_val & s_uji)
+
+    n_latih = int(unit_per_baris.isin(s_latih).sum())
+    n_val = int(unit_per_baris.isin(s_val).sum())
+    n_uji = int(unit_per_baris.isin(s_uji).sum())
+
+    print(f"    - Unit pemisahan: {kol_ulangan} ({len(semua_unit)} unit total: {semua_unit})")
+    print(f"    - Latih    ({len(u_latih):2d} unit, {n_latih:3d} kondisi): {u_latih}")
+    print(f"    - Validasi ({len(u_val):2d} unit, {n_val:3d} kondisi): {u_val}")
+    print(f"    - Uji      ({len(u_uji):2d} unit, {n_uji:3d} kondisi): {u_uji}")
+    print(f"    - Irisan latih & validasi : {irisan_lv}")
+    print(f"    - Irisan latih & uji      : {irisan_lu}")
+    print(f"    - Irisan validasi & uji   : {irisan_vu}")
+
+    aman = bool(u_latih and u_val and u_uji and not irisan_lv and not irisan_lu and not irisan_vu)
+    if aman:
+        print("    - Status: [OK] Tidak ada unit pemisahan yang beririsan antara latih, validasi, dan uji.")
+    else:
+        print("    - Status: [GAGAL] Pembagian unit kosong atau terdapat irisan antar split.")
+    return aman
+
+
 def periksa_sesi(folder_data: Path) -> bool:
     folder_sesi = _temukan_folder_sesi(folder_data)
     print(f"=== Memulai Pemeriksaan Data Sesi: {folder_sesi} ===")
@@ -218,6 +264,8 @@ def periksa_sesi(folder_data: Path) -> bool:
     except Exception as exc:
         print(f"    - Status: [INFO] data/MANIFEST.json belum lengkap atau belum sesuai ({exc}).")
         sukses = False
+
+    sukses = _periksa_pembagian_unit(df_label) and sukses
 
     print(f"\n=== Hasil Pemeriksaan: {'LOLOS SEMUA UJI' if sukses else 'ADA CATATAN/PERBAIKAN'} ===")
     return sukses
