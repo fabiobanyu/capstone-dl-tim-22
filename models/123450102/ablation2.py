@@ -1,4 +1,4 @@
-
+﻿
 """Ablation 2: Autoencoder dengan dimensi laten 16."""
 
 from __future__ import annotations
@@ -125,7 +125,7 @@ def main():
     output = AKAR / "results" / NIM
     output.mkdir(parents=True, exist_ok=True)
 
-    path_prediksi = output / "pred_val_ablation2_seed1.npy"
+    path_prediksi = output / f"pred_val_ablation2_seed{args.seed}.npy"
     np.save(path_prediksi, pred_val)
 
     perintah = [
@@ -137,6 +137,7 @@ def main():
         "--pred-val", str(path_prediksi),
         "--durasi", f"{durasi:.1f}",
         "--perangkat", args.perangkat,
+        "--out", str(output / f"metrics_ablation2_seed{args.seed}.json"),
     ]
 
     subprocess.run(perintah, check=True, cwd=AKAR)
@@ -144,3 +145,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
