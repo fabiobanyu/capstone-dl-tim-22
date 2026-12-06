@@ -124,7 +124,7 @@ def main():
 
     print(f"Model ONNX tersimpan: {output}")
     print(f"Jumlah fitur input: {X_train.shape[1]}")
-    print(f"Ukuran ONNX: {output.stat().st_size / 1024:.2f} KB")
+    print(f"Ukuran ONNX: {output.stat().st_size / 1024:.2f} KiB")
 
 
 if __name__ == "__main__":

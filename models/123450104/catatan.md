@@ -176,12 +176,12 @@ pada konfigurasi akhir `pool-frekuensi`.
 | Besaran | Nilai |
 |---|---|
 | Parameter | 23.809 |
-| Ukuran berkas ONNX | 95,3 KB |
+| Ukuran berkas ONNX | 95,3 KiB |
 | Latensi satu sampel (batch 1, ONNX Runtime CPU) | median 0,058 ms; 0,058–0,061 ms pada lima ulangan 100 iterasi |
 | Selisih maksimum keluaran PyTorch vs ONNX | 0 (satu masukan acak) |
 
 Cara ukur disamakan dengan `models/123450067/catatan.md`: ekspor ONNX opset 18, 10
-pemanasan, rata-rata 100 inferensi. Bandingkan dengan TL `pool-frekuensi`: 4.496,7 KB dan
+pemanasan, rata-rata 100 inferensi. Bandingkan dengan TL `pool-frekuensi`: 4.496,7 KiB dan
 1,20 ms/sampel (1.148.458 parameter), sehingga CNN sekitar 47 kali lebih kecil dan sekitar 21 kali
 lebih cepat per sampel.
 

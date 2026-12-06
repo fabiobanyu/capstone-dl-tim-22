@@ -36,7 +36,7 @@ tersimpan di `results/123450086/onnx.json`.
 
 | Ukuran ONNX | Latensi CPU | Selisih maks keluaran ONNX vs PyTorch |
 |---|---|---|
-| 336,4 KB | 0,505 ms/sampel | 2,4e-7 (keluaran sama) |
+| 336,4 KiB | 0,505 ms/sampel | 2,4e-7 (keluaran sama) |
 
 ## Alasan optimizer
 

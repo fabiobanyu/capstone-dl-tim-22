@@ -132,7 +132,7 @@ def ukur_onnx(model: nn.Module, contoh: np.ndarray) -> dict:
         latensi_ms = (time.perf_counter() - t) * 1000.0 / 100.0
     hasil = {"ukuran_onnx_kb": round(ukuran_kb, 1), "latensi_ms_per_sampel": round(latensi_ms, 3),
              "selisih_maks_onnx_vs_torch": selisih, "opset": 18, "iterasi_ukur": 100, "pemanasan": 10}
-    print(f"[{NIM}] ONNX {ukuran_kb:.1f} KB, latensi CPU {latensi_ms:.3f} ms/sampel, "
+    print(f"[{NIM}] ONNX {ukuran_kb:.1f} KiB, latensi CPU {latensi_ms:.3f} ms/sampel, "
           f"selisih ONNX vs PyTorch {selisih:.2e}", flush=True)
     out = AKAR / "results" / NIM
     out.mkdir(parents=True, exist_ok=True)
@@ -209,7 +209,7 @@ def main() -> None:
     ap.add_argument("--label", default=None,
                     help="simpan hasil ke results/<nim>/<label>/ tanpa menimpa metrics.json utama")
     ap.add_argument("--ekspor-onnx", action="store_true",
-                    help="ekspor ONNX, ukur ukuran (KB) dan latensi CPU, simpan ke results/<nim>/onnx.json")
+                    help="ekspor ONNX, ukur ukuran (KiB) dan latensi CPU, simpan ke results/<nim>/onnx.json")
     a = ap.parse_args()
     global PATCH_FREKUENSI, PATCH_WAKTU, PAKAI_POS_FREK
     PATCH_FREKUENSI, PATCH_WAKTU = (int(v) for v in a.patch.lower().split("x"))

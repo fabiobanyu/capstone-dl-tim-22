@@ -161,7 +161,7 @@ def _ukur_onnx(model: TransferLearningRegresi, contoh: np.ndarray, path_onnx: Pa
     for _ in range(100):
         sesi.run(None, masukan)
     latensi_ms = (time.perf_counter() - t_mulai) * 1000.0 / 100.0
-    print(f"[{NIM}] ONNX tersimpan di {path_onnx} ({ukuran_kb:.1f} KB, latensi {latensi_ms:.2f} ms/sampel)", flush=True)
+    print(f"[{NIM}] ONNX tersimpan di {path_onnx} ({ukuran_kb:.1f} KiB, latensi {latensi_ms:.2f} ms/sampel)", flush=True)
 
 
 def latih_dan_prediksi(
