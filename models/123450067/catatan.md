@@ -69,9 +69,9 @@ Konfigurasi akhir `pool-frekuensi` (`MobileNetV3-Small`, `1,148,458` parameter, 
 | **Rata-rata ± Std sampel (`ddof=1`)** | **`7.121045 ± 0.722962`** | **`2.79% ± 0.28%`** | **`14.611203 ± 1.003681`** | **`0.968466 ± 0.004235`** | **`202.30 ± 12.57`** |
 
 Pengukuran ekspor ONNX (dijalankan ke berkas sementara, tidak ikut di-commit) melalui `onnxruntime` CPU (`100` iterasi inferensi batch 1 setelah `10` *warmup*):
-- Varian `pool-frekuensi` (`1,148,458` parameter): ukuran ONNX `4496.7 KB` (`~4.39 MB`), latensi CPU `1.20 ms/sampel`.
-- Sebagai pembanding ukuran `p0` (`1,001,002` parameter): ukuran ONNX `3920.7 KB`, latensi CPU `1.02 ms/sampel`.
-- Catatan pemilihan B-min tim: walaupun `pool-frekuensi` unggul atas `baseline` MFCC+RF (`4.45%`) dan lebih baik dari CNN `seed 3` (`3.39%`), bobot ONNX `4496.7 KB` masih jauh lebih berat dibandingkan model *from-scratch* ringan sehingga TL wajar dipangkas bila target B-min mengutamakan ukuran ringkas.
+- Varian `pool-frekuensi` (`1,148,458` parameter): ukuran ONNX `4496.7 KiB` (`~4.39 MiB`), latensi CPU `1.20 ms/sampel`.
+- Sebagai pembanding ukuran `p0` (`1,001,002` parameter): ukuran ONNX `3920.7 KiB`, latensi CPU `1.02 ms/sampel`.
+- Catatan pemilihan B-min tim: walaupun `pool-frekuensi` unggul atas `baseline` MFCC+RF (`4.45%`) dan lebih baik dari CNN `seed 3` (`3.39%`), bobot ONNX `4496.7 KiB` masih jauh lebih berat dibandingkan model *from-scratch* ringan sehingga TL wajar dipangkas bila target B-min mengutamakan ukuran ringkas.
 
 ### Diagnostik galat per taraf duty dan kondisi PWM 96 (Kondisi 34 dan 15)
 

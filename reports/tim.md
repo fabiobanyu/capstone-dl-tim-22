@@ -39,9 +39,9 @@ tabel melaporkan rerata ± simpangan baku sampel (n − 1).
 
 | Jalur | Seed | MAE validasi (% duty), rerata ± sb | R² validasi (pelengkap) | Ukuran model | Latensi CPU (batch 1) | Sumber hasil |
 |---|---|---:|---:|---|---|---|
-| CNN | 1, 2, 3 | **3,68 ± 0,40** (3,52 / 4,14 / 3,39) | 0,969 ± 0,012 | 23.809 parameter; ONNX 95,3 KB | 0,058 ms (median) | `results/123450104/sprint-2/pool-frekuensi/seed-{1,2,3}/`; ukuran dan latensi: `models/123450104/ukur_onnx.py` |
-| Transfer Learning | 1, 2, 3 | **2,79 ± 0,28** (2,87 / 2,48 / 3,03) | 0,968 ± 0,004 | 1.148.458 parameter; ONNX 4.496,7 KB | 1,20 ms | `results/123450067/sprint-2/pool-frekuensi/seed-{1,2,3}/`; ukuran dan latensi: `models/123450067/catatan.md` |
-| Transformer | 1, 2, 3 | **2,26 ± 0,30** (2,44 / 2,41 / 1,91) | 0,963 ± 0,013 | 72.193 parameter; ONNX 336,4 KB (bobot terlatih, seed 1) | 0,505 ms | `results/123450086/` (`metrics.json` = seed 1 jalan ulang 5 Des; `seed2/`, `seed3/`; `onnx.json`), PR #36 (sudah di `main`) |
+| CNN | 1, 2, 3 | **3,68 ± 0,40** (3,52 / 4,14 / 3,39) | 0,969 ± 0,012 | 23.809 parameter; ONNX 95,3 KiB | 0,058 ms (median) | `results/123450104/sprint-2/pool-frekuensi/seed-{1,2,3}/`; ukuran dan latensi: `models/123450104/ukur_onnx.py` |
+| Transfer Learning | 1, 2, 3 | **2,79 ± 0,28** (2,87 / 2,48 / 3,03) | 0,968 ± 0,004 | 1.148.458 parameter; ONNX 4.496,7 KiB | 1,20 ms | `results/123450067/sprint-2/pool-frekuensi/seed-{1,2,3}/`; ukuran dan latensi: `models/123450067/catatan.md` |
+| Transformer | 1, 2, 3 | **2,26 ± 0,30** (2,44 / 2,41 / 1,91) | 0,963 ± 0,013 | 72.193 parameter; ONNX 336,4 KiB (bobot terlatih, seed 1) | 0,505 ms | `results/123450086/` (`metrics.json` = seed 1 jalan ulang 5 Des; `seed2/`, `seed3/`; `onnx.json`), PR #36 (sudah di `main`) |
 | Autoencoder | 1, 2, 3 | **2,20 ± 0,33** (2,11 / 1,92 / 2,57) | 0,975 ± 0,011 | 1.023.041 parameter saat latih, 510.849 saat inferensi; ONNX 1.997,79 KiB (seed 2) | 0,0576 ms (rerata; median 0,0558 ms) | `results/123450102/metrics_seed{1_baseline,2_final,3_final}.json`, PR #35; ukuran dan latensi: `models/123450102/catatan.md` |
 | MFCC + Random Forest (P0) | 1, 2, 3 | **4,51 ± 0,10** (4,45 / 4,63 / 4,45) | 0,878 ± 0,006 | Joblib 375,69 KiB | 26,63 ms (median prediksi); 27,55 ms (WAV, MFCC, prediksi) | `results/baseline/p0_seed{1,2,3}/`, PR #35; pengukuran ulang di JARVIS |
 
@@ -196,18 +196,18 @@ mesin dan metode ukur. Ambang ukuran dan latensi B-min tim belum ditetapkan.
 | Jalur | Galat (% duty) | Ukuran | Latensi per sampel | Durasi pelatihan |
 |---|---:|---:|---:|---:|
 | AE | 2,20 ± 0,33 | 1.997,79 KiB | 0,058 ms | 16–30 s |
-| Transformer | 2,26 ± 0,30 | 336,4 KB | 0,505 ms | 116–125 s |
-| TL | 2,79 ± 0,28 | 4.496,7 KB | 1,20 ms | sekitar 202 s |
-| CNN | 3,68 ± 0,40 | 95,3 KB | 0,058 ms | sekitar 23 s |
+| Transformer | 2,26 ± 0,30 | 336,4 KiB | 0,505 ms | 116–125 s |
+| TL | 2,79 ± 0,28 | 4.496,7 KiB | 1,20 ms | sekitar 202 s |
+| CNN | 3,68 ± 0,40 | 95,3 KiB | 0,058 ms | sekitar 23 s |
 | MFCC + Random Forest (P0) | 4,51 ± 0,10 | 375,69 KiB | 26,63 ms (median prediksi di JARVIS) | 5,5–8,1 s |
 
 Berdasarkan angka yang ada, AE dan Transformer hampir sama akurat (selisih 0,06 poin duty,
 tak terbedakan dari variasi seed). Transformer sekitar 6 kali lebih kecil daripada AE (336,4
-KB lawan 1.997,79 KiB), tetapi sekitar 9 kali lebih lambat (0,505 lawan 0,058 ms). Keduanya lebih
+KiB lawan 1.997,79 KiB), tetapi sekitar 9 kali lebih lambat (0,505 lawan 0,058 ms). Keduanya lebih
 akurat daripada TL (selisih 0,59 dan 0,54 poin duty, lebih besar daripada simpangan baku
 masing-masing); AE sekitar 2,3 kali dan Transformer sekitar 13 kali lebih kecil daripada TL,
 dan latensi keduanya lebih rendah (indikatif saja, karena diukur di laptop berbeda). CNN paling
-kecil (95,3 KB; sekitar 3,5 kali lebih kecil daripada Transformer dan 21 kali daripada AE) dengan
+kecil (95,3 KiB; sekitar 3,5 kali lebih kecil daripada Transformer dan 21 kali daripada AE) dengan
 latensi setara AE, tetapi galatnya sekitar 1,4 sampai 1,5 poin duty lebih tinggi daripada
 Transformer dan AE. Random Forest memiliki galat tertinggi dari kelima jalur dan latensi
 terpanjang, meskipun ukurannya lebih kecil daripada AE dan TL. Tiga seed pada satu ulangan
