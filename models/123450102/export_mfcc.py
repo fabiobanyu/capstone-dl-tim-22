@@ -24,7 +24,7 @@ def main():
     print("Jumlah data latih:", len(X_train))
     print("Jumlah fitur:", X_train.shape[1])
     print("Jumlah data validasi:", len(X_val))
-    print("Ukuran model (KB):", round(keluaran.stat().st_size / 1024, 2))
+    print("Ukuran model (KiB):", round(keluaran.stat().st_size / 1024, 2))
 
 
 if __name__ == "__main__":

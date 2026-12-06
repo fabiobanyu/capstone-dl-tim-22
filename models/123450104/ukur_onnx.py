@@ -5,7 +5,7 @@
     python models/123450104/ukur_onnx.py --varian p0 --simpan hasil/cnn_p0.onnx
 
 Yang diukur:
-  * jumlah parameter dan ukuran berkas ONNX (KB),
+  * jumlah parameter dan ukuran berkas ONNX (KiB),
   * latensi inferensi satu sampel (batch 1, ONNX Runtime CPU): 10 pemanasan, lalu
     ``--ulang`` kali rata-rata ``--iterasi`` inferensi. Dilaporkan tiap ulangan dan mediannya.
 
@@ -78,7 +78,7 @@ def main() -> None:
 
     print(f"varian            : {a.varian}")
     print(f"parameter         : {n_param:,}")
-    print(f"ukuran ONNX       : {ukuran_kb:.1f} KB")
+    print(f"ukuran ONNX       : {ukuran_kb:.1f} KiB")
     print(f"selisih maks torch vs ONNX: {selisih:.2e}")
     print("latensi (ms/sampel): " + ", ".join(f"{h:.3f}" for h in hasil) + f" | median {statistics.median(hasil):.3f}")
     print(f"lingkungan        : Python {platform.python_version()}, torch {torch.__version__}, "
