@@ -97,6 +97,6 @@ Untuk pemeriksaan pendengaran serta analisis dugaan dengung switching PWM (> 900
 | `224` | `no=52` (`ulangan 3`) | `reports/contoh_wav/duty_224.wav` | `31.2` | `67.66%` |
 | `255` | `no=16` (`ulangan 6`) | `reports/contoh_wav/duty_255.wav` | `35.2` | `21.98%` |
 
-- **Diagnostik Kondisi 34 (`no=34`, `ulangan 4`, `PWM 96`, `pompa 0`):** Tetap dipertahankan di kelompok latih. Pengukuran spektrum Welch (4.096 titik pada 16 kHz setelah buang 1 detik transien) menunjukkan puncak daya pada `2.000,0 Hz` dengan `88,01%` total daya berada di atas `900 Hz` (`RMS = 0.00792`), sejalan dengan pola harmonik switching pada kondisi `PWM 96` lainnya (`no=3` di atas: puncak `2.000,0 Hz`, `86,63%` > 900 Hz).
+- **Diagnostik Kondisi 34 (`no=34`, `ulangan 4`, `PWM 96`, `pompa 0`):** Tetap dipertahankan di kelompok latih. Pengukuran spektrum Welch (4.096 titik pada 16 kHz setelah buang 1 detik transien pada seluruh ~19 detik segmen stabil) menunjukkan puncak daya pada `2.000,0 Hz` dengan `87,82%` total daya berada di atas `900 Hz` (`RMS = 0.00792`), sejalan dengan pola harmonik switching pada kondisi `PWM 96` lainnya (`no=3` di atas: puncak `2.000,0 Hz`, `86,63%` > 900 Hz).
 - **PWM vs putaran:** Nilai target pada dataset adalah duty PWM perintah, bukan RPM fisik bilah. Ketika kipas mati (`PWM 0`) atau tersambung penuh (`PWM 255`), fraksi daya > 900 Hz rendah (`9,97%` dan `21,98%`), sedangkan pada PWM menengah (`32..224`) fraksi daya > 900 Hz melonjak ke `67,66%..92,15%`. Temuan ini menjadi dasar pengujian ablation `P0` vs `P1` (> 900 Hz dibuang) pada Sprint 2.
 
